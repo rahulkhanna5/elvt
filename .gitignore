@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+app/build/
+app/.dart_tool/
+*.iml
