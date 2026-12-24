@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "deltoid-web", "runtimeExecutable": "python3", "runtimeArgs": ["app/tool/serve.py", "8787"], "port": 8787 }
+  ]
+}
