@@ -1,16 +1,20 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 
-void main() {
-  runApp(const MainApp());
-}
+import 'app.dart';
+import 'store/store.dart';
+import 'ui/body.dart';
+import 'ui/kit.dart';
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  usePathUrlStrategy();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['react-native-body-highlighter'], await rootBundle.loadString('assets/body/LICENSE-body-highlighter.txt'));
+    yield LicenseEntryWithLineBreaks(['Archivo'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
+  final store = Store();
+  await Future.wait([store.open(), BodyArt.load()]);
+  runApp(DeltoidApp(store));
 }

@@ -55,7 +55,12 @@ class Portion {
   double get protein => food.protein * qty;
   double get carbs => food.carbs * qty;
   double get fat => food.fat * qty;
-  String get label => qty == 1 ? food.measure : '${qty == qty.roundToDouble() ? qty.toStringAsFixed(0) : qty.toStringAsFixed(1)} × ${food.measure}';
+
+  /// "2 eggs, 1 katori" at 1.5 portions reads "3 eggs, 1.5 katori".
+  String get label => food.measure.replaceAllMapped(RegExp(r'\d+(\.\d+)?'), (m) {
+        final v = double.parse(m[0]!) * qty;
+        return v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+      });
 }
 
 class Meal {
@@ -92,7 +97,7 @@ List<Meal> planDay(Profile p, Targets t, {int seed = 0, int load = 1, Map<String
           _Slot('s', train ? 'Before training' : 'Snack', '4:30 pm', train ? 'Easy carbs 60 to 90 minutes before' : 'Something with protein', .15, train ? .18 : .14, ['R', 'S', 'P']),
           _Slot('d', 'Dinner', '8:30 pm', train ? 'Carbs and protein to rebuild' : 'Lighter on carbs tonight', .28, train ? .27 : .27, ['G', 'P', 'V', 'P']),
         ];
-  final rng = Random(seed * 7919 + p.kg.round() * 31 + p.diet.hashCode % 1000);
+  final rng = Random(seed * 7919 + p.kg.round() * 31 + p.diet.length * 97);
   final used = <String>{};
   final meals = <Meal>[];
   for (final s in slots) {
@@ -140,6 +145,9 @@ List<Meal> planDay(Profile p, Targets t, {int seed = 0, int load = 1, Map<String
   }
   return meals;
 }
+
+/// Turns a logged food back into numbers. Null if the food was removed from the table.
+Portion? portionOf(Ate a) => foodById[a.food] == null ? null : Portion(foodById[a.food]!, a.qty);
 
 /// Nearest foods by nutrition for the same energy, then nudged by price, region and what you liked.
 List<({Portion portion, String why, double match})> swapFood(Food from, Profile p, {double qty = 1, Map<String, double> taste = const {}, bool cheaper = false}) {

@@ -140,9 +140,10 @@ void main() {
 
   test('figures never bend past their limb length', () {
     for (final m in moves.entries) {
-      for (final (a, b) in [(m.value.a, m.value.b), (m.value.badA ?? m.value.a, m.value.badB ?? m.value.b)]) {
+      for (final wrong in [false, true]) {
         for (var t = 0.0; t <= 1; t += .25) {
-          final j = solve(Fig.lerp(a, b, t), front: m.value.front);
+          final j = solve(m.value.pose(t, wrong: wrong), front: m.value.front);
+          if (!m.key.startsWith('rotate')) expect((j.hand - j.elbow).distance, inInclusiveRange(11, 21), reason: '${m.key} forearm at $t');
           for (final o in [j.head, j.elbow, j.hand, j.knee, j.foot]) {
             expect(o.dx.isFinite && o.dy.isFinite, true, reason: m.key);
           }

@@ -30,6 +30,10 @@ class Store extends ChangeNotifier {
   String? myId;
   bool guest = false;
 
+  /// The session being logged right now, kept if the app closes halfway.
+  Map<String, List<SetEntry>> draft = {};
+  String draftFor = '';
+
   DateTime Function() clock = DateTime.now;
   SharedPreferences? _box;
   Timer? _timer;
@@ -73,9 +77,11 @@ class Store extends ChangeNotifier {
     audit = [for (final x in m['audit']) Audit.from(x)];
     myId = m['me'];
     guest = m['guest'];
+    draftFor = m['draftFor'];
+    draft = {for (final e in (m['draft'] as Map).entries) e.key: [for (final x in e.value) SetEntry.from(x)]};
   }
 
-  Map<String, dynamic> dump() => {'people': people.values.toList(), 'journals': journals, 'logins': logins, 'links': links, 'messages': messages, 'bookings': bookings, 'posts': posts, 'reports': reports, 'audit': audit, 'me': myId, 'guest': guest};
+  Map<String, dynamic> dump() => {'people': people.values.toList(), 'journals': journals, 'logins': logins, 'links': links, 'messages': messages, 'bookings': bookings, 'posts': posts, 'reports': reports, 'audit': audit, 'me': myId, 'guest': guest, 'draft': draft, 'draftFor': draftFor};
 
   /// Call after any change.
   void changed() {
@@ -221,6 +227,8 @@ class Store extends ChangeNotifier {
     mine.workouts.add(Workout(now, title, sets, felt));
     if (felt == 'Too hard') mine.ease = max(.85, mine.ease - .05);
     if (felt == 'Just right' || felt == 'Easy') mine.ease = 1;
+    draft = {};
+    draftFor = '';
     award('train', 10);
     if (felt == 'Too hard') _tellCoach('Session felt too hard: $title');
     changed();
@@ -279,6 +287,36 @@ class Store extends ChangeNotifier {
   }
 
   // ---- Food ----
+  List<Meal> _makeMeals(Profile p, DateTime d) => planDay(p, targets(p, d), seed: DateTime(d.year, d.month, d.day).difference(DateTime(2026)).inDays, load: loadOn(p, d), taste: journalOf(p.id).taste);
+
+  /// Meals for a day. Today's are made once and kept, with any swaps.
+  List<Meal> meals(Profile p, DateTime d) {
+    if (dayKey(d) != dayKey(now)) return _makeMeals(p, d);
+    final j = journalOf(p.id), key = [p.diet, p.mode, p.goal, p.budget, p.region, p.conditions.toList()..sort()].join('|');
+    if (j.menu['d'] != dayKey(d) || j.menu['k'] != key) {
+      j.menu = {
+        'd': dayKey(d), 'k': key,
+        'm': [for (final m in _makeMeals(p, d)) [m.slot, m.time, m.note, [for (final i in m.items) [i.food.id, i.qty]]]],
+      };
+    }
+    return [for (final m in j.menu['m']) Meal(m[0], m[1], m[2], [for (final i in m[3]) Portion(foodById[i[0]]!, (i[1] as num).toDouble())])];
+  }
+
+  void swap(int meal, int item, Portion to) {
+    mine.menu['m'][meal][3][item] = [to.food.id, to.qty];
+    changed();
+  }
+
+  void uneat(Ate a) {
+    mine.ate.remove(a);
+    changed();
+  }
+
+  void drink(int ml) {
+    mine.water[dayKey(now)] = ((mine.water[dayKey(now)] ?? 0) + ml).clamp(0, 9000);
+    changed();
+  }
+
   void eat(String food, double qty, String slot) {
     mine.ate.add(Ate(now, food, qty, slot));
     award('food', 5);
@@ -327,6 +365,23 @@ class Store extends ChangeNotifier {
     people[id] = Profile(id: id, name: name, goal: goal, joined: now, seen: now, ready: true);
     journals[id] = Journal(plan: buildPlan(days: 3, gear: 'Full gym', level: 'Beginner'), planBy: myId!);
     links.add(Link(myId!, id, 'offline', 'active', now));
+    changed();
+  }
+
+  /// A session done together in the gym, saved by the trainer with the planned weights.
+  void logFor(String client, int day) {
+    final j = journalOf(client), d = j.plan[day];
+    j.workouts.add(Workout(now, d.title, {
+      for (final i in d.items)
+        i.ex: [for (var k = 0; k < i.sets; k++) suggest(exerciseById[i.ex]!, j.history(i.ex), k, ease: j.ease).aim],
+    }, 'Just right'));
+    changed();
+  }
+
+  void setPlan(String client, List<PlanDay> plan) {
+    journalOf(client)
+      ..plan = plan
+      ..planBy = myId!;
     changed();
   }
 
@@ -412,6 +467,7 @@ class Store extends ChangeNotifier {
       if (r.where == 'Message') messages.removeWhere((m) => m.id == r.ref);
     }
     if (action == 'suspended') who?.suspended = true;
+    if (action == 'warned' || action == 'removed') journalOf(r.about).warning = '${action == 'removed' ? 'We removed your ${r.where.toLowerCase()}' : 'A warning about your ${r.where.toLowerCase()}'}. Reason: ${r.reason.toLowerCase()}.';
     _log('${{'cleared': 'Cleared a report about', 'warned': 'Warned', 'removed': 'Removed a ${r.where.toLowerCase()} by', 'suspended': 'Suspended'}[action]} ${who?.name ?? 'a deleted account'}. Reason: ${r.reason}');
     changed();
   }

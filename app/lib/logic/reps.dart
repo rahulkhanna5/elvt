@@ -27,7 +27,7 @@ class CountedMove {
 }
 
 const countedMoves = [
-  CountedMove('squat', 'Squats', 'Stand side on, whole body in view', ('hip', 'knee', 'ankle'), 155, 105),
+  CountedMove('squat', 'Squats', 'Stand side on, whole body in view', ('hip', 'knee', 'ankle'), 145, 105),
   CountedMove('pushup', 'Push-ups', 'Phone on the floor, side on', ('shoulder', 'elbow', 'wrist'), 150, 100),
   CountedMove('curl', 'Curls', 'Stand side on, elbow visible', ('shoulder', 'elbow', 'wrist'), 145, 65),
   CountedMove('press', 'Overhead press', 'Face the camera, leave room above', ('shoulder', 'elbow', 'wrist'), 155, 95),
@@ -79,7 +79,7 @@ class RepCounter {
       _lastMs = f.ms;
       _lowest = 180;
       _fault = '';
-    } else if (!_down && _smooth > move.open && _lowest < move.open - 18 && _lowest >= move.closed) {
+    } else if (!_down && _smooth > move.open && _lowest < move.open - 10 && _lowest >= move.closed) {
       cue = move.id == 'squat' || move.id == 'lunge' || move.id == 'pushup' ? 'Go a little lower' : 'Use the full range';
       _lowest = 180;
     }

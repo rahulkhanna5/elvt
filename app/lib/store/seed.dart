@@ -35,7 +35,7 @@ void seed(Store s) {
   for (final (i, n) in names.indexed) {
     final (id, name, sex, age, cm, kg, goal, diet, kind) = n;
     final slipping = i == 5 || i == 10; // two people who have gone quiet
-    final p = Profile(id: id, name: name, sex: sex, age: age, cm: cm.toDouble(), kg: kg.toDouble(), goal: goal, diet: diet, level: i % 3 == 0 ? 'Intermediate' : 'Beginner', days: 3 + i % 2, city: 'Bengaluru', region: 'South', premium: i < 6, joined: ago(140 - i * 9), sport: id == 'vikram' ? 'Half marathon' : 'General gym training');
+    final p = Profile(id: id, name: name, sex: sex, age: age, cm: cm.toDouble(), kg: kg.toDouble(), goal: goal, diet: diet, level: i % 3 == 0 ? 'Intermediate' : 'Beginner', days: 3 + i % 2, city: 'Bengaluru', region: 'South', premium: i < 6, joined: ago(140 - i * 9), seen: ago(slipping ? 11 : i % 4, 8), sport: id == 'vikram' ? 'Half marathon' : 'General gym training');
     add(p);
     final j = s.journals[id] = Journal(plan: buildPlan(days: p.days, gear: 'Full gym', level: p.level), planBy: 'meera', points: 180 + r.nextInt(400));
     final slots = weekSlots[p.days]!;
@@ -81,7 +81,7 @@ void seed(Store s) {
   }
   // Athletes with no coach, so admin sees real gaps.
   for (final (i, n) in const ['Gaurav Sinha', 'Mitali Roy', 'Joseph Dsouza', 'Harpreet Kaur', 'Nikhil Reddy', 'Zoya Ali', 'Suresh Patil', 'Divya Pant'].indexed) {
-    add(Profile(id: 'a$i', name: n, path: i.isEven ? 'learn' : 'coach', joined: ago(i * 6 + 1), seen: ago(i)));
+    add(Profile(id: 'a$i', name: n, path: i.isEven ? 'learn' : 'coach', joined: ago(i * 6 + 1), seen: ago(min(i * 3, i * 6 + 1))));
   }
   s.links.add(Link('kabir', 'a1', 'online', 'active', ago(40)));
   s.links.add(Link('farhan', 'a3', 'online', 'active', ago(25)));

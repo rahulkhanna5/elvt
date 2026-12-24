@@ -141,17 +141,21 @@ class Journal {
   final List<Best> bests;
   final Map<String, double> taste;
   final Map<String, int> water, feedSeconds;
+
+  /// Today's food plan, kept as made so a rating or swap never reshuffles the day.
+  /// {'d': day, 'k': settings, 'm': [[slot, time, note, [[food, portions]]]]}
+  Map menu;
   final Set<String> read, saved, follows, blocked, claimed;
   List<PlanDay> plan;
-  String planBy, coachNote;
+  String planBy, coachNote, warning;
   double lean, ease;
   int points, feedLimit;
   Goal? goal;
   Alarm alarm;
 
-  Journal({List<Workout>? workouts, List<Run>? runs, List<Ate>? ate, List<CheckIn>? checks, List<(DateTime, double)>? weights, List<Best>? bests, Map<String, double>? taste, Map<String, int>? water, Map<String, int>? feedSeconds,
-      Set<String>? read, Set<String>? saved, Set<String>? follows, Set<String>? blocked, Set<String>? claimed, List<PlanDay>? plan, this.planBy = '', this.coachNote = '', this.lean = 0, this.ease = 1, this.points = 0, this.feedLimit = 0, this.goal, Alarm? alarm})
-      : workouts = workouts ?? [], runs = runs ?? [], ate = ate ?? [], checks = checks ?? [], weights = weights ?? [], bests = bests ?? [], taste = taste ?? {}, water = water ?? {}, feedSeconds = feedSeconds ?? {},
+  Journal({List<Workout>? workouts, List<Run>? runs, List<Ate>? ate, List<CheckIn>? checks, List<(DateTime, double)>? weights, List<Best>? bests, Map<String, double>? taste, Map<String, int>? water, Map<String, int>? feedSeconds, Map? menu,
+      Set<String>? read, Set<String>? saved, Set<String>? follows, Set<String>? blocked, Set<String>? claimed, List<PlanDay>? plan, this.planBy = '', this.coachNote = '', this.warning = '', this.lean = 0, this.ease = 1, this.points = 0, this.feedLimit = 0, this.goal, Alarm? alarm})
+      : workouts = workouts ?? [], runs = runs ?? [], ate = ate ?? [], checks = checks ?? [], weights = weights ?? [], bests = bests ?? [], taste = taste ?? {}, water = water ?? {}, feedSeconds = feedSeconds ?? {}, menu = menu ?? {},
         read = read ?? {}, saved = saved ?? {}, follows = follows ?? {}, blocked = blocked ?? {}, claimed = claimed ?? {}, plan = plan ?? [], alarm = alarm ?? Alarm();
 
   List<List<SetEntry>> history(String ex) => [for (final w in workouts) if (w.sets[ex]?.isNotEmpty ?? false) w.sets[ex]!];
@@ -171,12 +175,12 @@ class Journal {
     return n;
   }
 
-  Map<String, dynamic> toJson() => {'w': workouts, 'r': runs, 'e': ate, 'c': checks, 'k': [for (final w in weights) [_m(w.$1), w.$2]], 'b': bests, 'ta': taste, 'wa': water, 'fs': feedSeconds, 'rd': read.toList(), 'sv': saved.toList(), 'fo': follows.toList(),
-        'bl': blocked.toList(), 'cl': claimed.toList(), 'p': plan, 'pb': planBy, 'cn': coachNote, 'l': lean, 'ea': ease, 'pt': points, 'fl': feedLimit, 'g': goal, 'al': alarm};
+  Map<String, dynamic> toJson() => {'w': workouts, 'r': runs, 'e': ate, 'c': checks, 'k': [for (final w in weights) [_m(w.$1), w.$2]], 'b': bests, 'ta': taste, 'wa': water, 'fs': feedSeconds, 'mn': menu, 'rd': read.toList(), 'sv': saved.toList(), 'fo': follows.toList(),
+        'bl': blocked.toList(), 'cl': claimed.toList(), 'p': plan, 'pb': planBy, 'cn': coachNote, 'wn': warning, 'l': lean, 'ea': ease, 'pt': points, 'fl': feedLimit, 'g': goal, 'al': alarm};
   factory Journal.from(Map m) => Journal(workouts: [for (final x in m['w']) Workout.from(x)], runs: [for (final x in m['r']) Run.from(x)], ate: [for (final x in m['e']) Ate.from(x)], checks: [for (final x in m['c']) CheckIn.from(x)],
       weights: [for (final x in m['k']) (_d(x[0]), _n(x[1]))], bests: [for (final x in m['b']) Best.from(x)], taste: {for (final e in (m['ta'] as Map).entries) e.key: _n(e.value)}, water: {...(m['wa'] as Map).cast<String, int>()},
-      feedSeconds: {...(m['fs'] as Map).cast<String, int>()}, read: {...(m['rd'] as List).cast<String>()}, saved: {...(m['sv'] as List).cast<String>()}, follows: {...(m['fo'] as List).cast<String>()}, blocked: {...(m['bl'] as List).cast<String>()},
-      claimed: {...(m['cl'] as List).cast<String>()}, plan: [for (final x in m['p']) PlanDay.from(x)], planBy: m['pb'], coachNote: m['cn'], lean: _n(m['l']), ease: _n(m['ea'], 1), points: m['pt'], feedLimit: m['fl'],
+      feedSeconds: {...(m['fs'] as Map).cast<String, int>()}, menu: m['mn'], read: {...(m['rd'] as List).cast<String>()}, saved: {...(m['sv'] as List).cast<String>()}, follows: {...(m['fo'] as List).cast<String>()}, blocked: {...(m['bl'] as List).cast<String>()},
+      claimed: {...(m['cl'] as List).cast<String>()}, plan: [for (final x in m['p']) PlanDay.from(x)], planBy: m['pb'], coachNote: m['cn'], warning: m['wn'], lean: _n(m['l']), ease: _n(m['ea'], 1), points: m['pt'], feedLimit: m['fl'],
       goal: m['g'] == null ? null : Goal.from(m['g']), alarm: Alarm.from(m['al']));
 }
 

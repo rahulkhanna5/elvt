@@ -180,7 +180,7 @@ const exercises = <Exercise>[
   Exercise('leg_extension', 'Leg extension', 'leg_ext', 'Machine', _b, '10 to 15', ['quad_rf', 'quad_vm'], ['quad_vl', 'quad_vi'],
       ['Knee lined up with the pivot', 'Lean back a little', 'Straighten fully, pause 1 second', 'Lower for 3 seconds'],
       [('Kicking the weight', 'Start each rep from a dead stop')], 'Front centre of the thigh'),
-  Exercise('bulgarian_split_squat', 'Bulgarian split squat', 'lunge', 'Dumbbells', _i, '8 to 12', ['quad_vm', 'glute_max', 'glute_med'], ['adductors', 'quad_vl'],
+  Exercise('bulgarian_split_squat', 'Bulgarian split squat', 'split', 'Dumbbells', _i, '8 to 12', ['quad_vm', 'glute_max', 'glute_med'], ['adductors', 'quad_vl'],
       ['Back foot on a bench', 'Front foot far enough to stay flat', 'Drop the back knee straight down', 'Push through the whole front foot'],
       [('Front knee caves in', 'Track it over the second toe')], 'Thigh and glute of the front leg'),
   Exercise('lunge', 'Lunge', 'lunge', 'Dumbbells', _b, '8 to 12', ['glute_max', 'quad_vl'], ['quad_vm', 'adductors', 'glute_med'],
