@@ -53,7 +53,7 @@ class _WelcomeState extends State<Welcome> {
       const SizedBox(height: 10),
       InkWell(
         borderRadius: dee(20), onTap: () => _guest('/learn/muscle/${muscleOfHead[head]!.id}?head=$head'),
-        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Row(mainAxisSize: MainAxisSize.min, children: [const Delta(), const SizedBox(width: 8), Text(h.name, style: T.bold), const SizedBox(width: 8), Text('Touch any muscle', style: T.small)])),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Row(mainAxisSize: MainAxisSize.min, children: [const Delta(), const SizedBox(width: 8), Text(h.name.contains('head') ? '${muscleOfHead[head]!.name}, ${h.name.toLowerCase()}' : h.name, style: T.bold), const SizedBox(width: 8), Text('Touch any muscle', style: T.small)])),
       ),
     ]);
     final words = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
