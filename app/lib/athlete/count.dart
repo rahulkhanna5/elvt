@@ -404,7 +404,7 @@ class _RingState extends State<Ring> {
       canPop: false,
       child: Screen(wide: 620, children: [
         Row(children: [const Icon(Icons.alarm_rounded, size: 30), const SizedBox(width: 10), Text(timeText(a.hour, a.minute), style: T.num(30)), const Spacer(), if (!real) TextButton(onPressed: () => context.canPop() ? context.pop() : context.go('/alarm'), child: const Text('End the test'))]), const SizedBox(height: 14),
-        Text(via == null ? '${a.reps} ${move.name.toLowerCase()} to stop' : reps == 0 ? 'Start when you are ready' : '${a.reps - reps} to go', style: T.hero), const SizedBox(height: 18),
+        Text(via == null ? '${a.reps} ${move.name.toLowerCase()} to stop' : '${a.reps - reps} to go', style: T.hero), const SizedBox(height: 18),
         if (problem.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(problem, style: T.bold)),
         if (via == null) ...[
           Panel(color: C.coral, round: 100, child: FigureView(demoExercise(move), height: 230)), const SizedBox(height: 18),
@@ -434,6 +434,6 @@ class _RingState extends State<Ring> {
 
   void _let() {
     _hold?.cancel();
-    setState(() => held = 0);
+    if (mounted && !up) setState(() => held = 0);
   }
 }

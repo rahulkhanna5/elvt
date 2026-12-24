@@ -189,7 +189,7 @@ class _ClientPageState extends State<ClientPage> {
         Wrap(spacing: 34, runSpacing: 14, children: [Stat('${kcal.round()}', 'kcal a day, of ${t.kcal}'), Stat('${protein.round()} g', 'protein a day, of ${t.protein}')]), const SizedBox(height: 14), Bar(protein / t.protein),
         const SizedBox(height: 10), Text(protein < t.protein * .8 ? 'Protein is ${(t.protein - protein).round()} g short.' : 'Protein is on target.', style: T.bold),
       ],
-      if (felt.isNotEmpty) ...[const H('How meals felt'), for (final a in felt) Row1(foodById[a.food]?.name ?? 'A food', line: '${a.felt}, ${when(a.at, s.now).toLowerCase()}')],
+      if (felt.isNotEmpty) ...[const H('How meals felt'), for (final a in felt) Row1(foodById[a.food]?.name ?? 'A food', line: '${a.felt}, ${whenIn(a.at, s.now)}')],
       const H('Today’s plan'),
       for (final m in s.meals(p, s.now)) Row1(m.slot, line: m.items.map((i) => '${i.food.name}, ${i.label}').join('\n')),
       const H('Calories'),

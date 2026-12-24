@@ -106,7 +106,9 @@ class Row1 extends StatelessWidget {
   const Row1(this.title, {super.key, this.line, this.lead, this.end, this.onTap, this.rule = true});
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => Semantics(
+        button: onTap != null,
+        child: InkWell(
         onTap: onTap,
         borderRadius: dee(24),
         child: Container(
@@ -119,7 +121,7 @@ class Row1 extends StatelessWidget {
             if (end != null) Padding(padding: const EdgeInsets.only(left: 12), child: end!) else if (onTap != null) Icon(Icons.chevron_right_rounded, color: C.ink(.45)),
           ]),
         ),
-      );
+      ));
 }
 
 class H extends StatelessWidget {
@@ -354,6 +356,12 @@ String timeText(int h, int m) => '${h % 12 == 0 ? 12 : h % 12}:${m.toString().pa
 String when(DateTime d, DateTime now) {
   final days = DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inHours / 24;
   return switch (days.round()) { 0 => 'Today', 1 => 'Tomorrow', -1 => 'Yesterday', > 1 && < 7 => weekdays[d.weekday - 1], < 0 && > -7 => '${-days.round()} days ago', _ => dateText(d) };
+}
+
+/// The same inside a sentence: 'joined yesterday', 'joined 18 Dec'.
+String whenIn(DateTime d, DateTime now) {
+  final w = when(d, now);
+  return const ['Today', 'Tomorrow', 'Yesterday'].contains(w) ? w.toLowerCase() : w;
 }
 
 /// Links used by lessons, search and saved items: "muscle:biceps", "guide:pace", "move:squat", "lesson:rest", "recipe:poha".

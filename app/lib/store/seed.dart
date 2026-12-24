@@ -39,7 +39,7 @@ void seed(Store s) {
     add(p);
     final j = s.journals[id] = Journal(plan: buildPlan(days: p.days, gear: 'Full gym', level: p.level), planBy: 'meera', points: 180 + r.nextInt(400));
     final slots = weekSlots[p.days]!;
-    final base = {for (final e in exercises) e.id: e.bodyweight ? 0.0 : (p.kg * switch (e.move) { 'squat' => .7, 'hinge' => .85, 'rdl' => .65, 'thrust' => .8, 'leg_press' => 1.2, 'bench' => .55, 'row' => .45, 'press' => .35, 'pulldown' => .5, 'seated_row' => .5, _ => .16 } * (sex == 'Female' ? .72 : 1) / 2.5).round() * 2.5};
+    final base = {for (final e in exercises) e.id: e.bodyweight ? 0.0 : (p.kg * switch (e.move) { 'squat' => .7, 'hinge' || 'sumo' => .85, 'front_squat' || 'hack_squat' => .55, 'good_morning' => .3, 'supported_row' => .4, 'db_row' => .25, 'rdl' => .65, 'thrust' => .8, 'leg_press' => 1.2, 'bench' => .55, 'row' => .45, 'press' => .35, 'pulldown' => .5, 'seated_row' => .5, _ => .16 } * (sex == 'Female' ? .72 : 1) / 2.5).round() * 2.5};
     for (var d = 56; d >= (slipping ? 12 : 1); d--) {
       final at = ago(d, 7 + i % 12), idx = slots.indexOf(at.weekday), week = (56 - d) ~/ 7;
       if (idx >= 0 && r.nextDouble() > (slipping ? .5 : .12)) {

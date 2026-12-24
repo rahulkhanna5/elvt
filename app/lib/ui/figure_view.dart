@@ -73,6 +73,8 @@ class _FigureViewState extends State<FigureView> with SingleTickerProviderStateM
 }
 
 /// The space one movement needs, both ways of doing it, so a person lying down fills the panel as well as one standing.
+/// Small figures side by side share one scale instead.
+const _standing = Rect.fromLTRB(2, -7, 118, 113);
 final _boxes = <Move, Rect>{};
 Rect _box(Move m) => _boxes[m] ??= () {
       var r = Rect.fromLTRB(60, 100, 60, 113);
@@ -114,7 +116,7 @@ class FigurePaint extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final j = solve(m.pose(t, wrong: wrong), front: m.front), hips = m.front ? (j.hip + j.hip2!) / 2 : j.hip;
-    final box = _box(m), k = min(size.width / (box.width + 16), size.height / (box.height + 12));
+    final box = size.height < 120 ? _standing : _box(m), k = min(size.width / (box.width + 16), size.height / (box.height + 12));
     canvas.translate(size.width / 2 - box.center.dx * k, size.height - (box.bottom + 6) * k);
     canvas.scale(k);
 
@@ -178,7 +180,10 @@ class FigurePaint extends CustomPainter {
       limb([j.shoulder2!, j.elbow2!, j.hand2!], ['upper', 'fore'], 6.6, C.wine);
       if (tint('shoulder', C.wine) != C.wine) canvas.drawCircle(j.shoulder2!, 3.4, Paint()..color = tint('shoulder', C.wine));
     }
-    if (!m.front) canvas.drawLine(j.shoulder, j.elbow, w(8.6, C.white));
+    if (!m.front) {
+      canvas.drawLine(j.shoulder, j.elbow, w(8.6, C.white));
+      canvas.drawLine(j.elbow, j.hand, w(7.8, C.white));
+    }
     limb([j.shoulder, j.elbow, j.hand], ['upper', 'fore'], 6.8, C.wine);
     if (tint('shoulder', C.wine) != C.wine) canvas.drawCircle(j.shoulder, 3.6, Paint()..color = tint('shoulder', C.wine));
     if (j.palm != null) canvas.drawLine(j.hand, j.palm!, w(5));

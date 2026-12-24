@@ -233,7 +233,7 @@ void _recovery(Canvas c, Size s) {
   c.drawCircle(Offset(w * .7, s.height * .115), 7, Paint()..color = C.wine);
   write(c, 'Train', Offset(w * .02, base - 26), T.small);
   write(c, 'Tired', Offset(w * .27, s.height * .84), T.small, center: true);
-  write(c, 'Best time to train again', Offset(w * .7, s.height * .115 + 14), T.bold, center: true, width: 120);
+  write(c, 'Best time to train again', Offset(w * .7, base + 12), T.bold, center: true, width: 200);
 }
 
 class _FibreList extends StatelessWidget {
@@ -250,8 +250,11 @@ class _Sexes extends StatelessWidget {
   const _Sexes();
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final (what, w, m, note) in const [('Upper body strength', .55, 1.0, 'about 50 to 60 percent'), ('Lower body strength', .7, 1.0, 'about 60 to 75 percent'), ('Growth rate from training', .97, 1.0, 'about the same')])
-          Padding(padding: const EdgeInsets.only(bottom: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(what, style: T.bold), const SizedBox(height: 6), Bar(w, height: 14), const SizedBox(height: 3), Bar(m, height: 14, color: C.sky), const SizedBox(height: 5), Text('Women $note of men, on average', style: T.small)])),
+        Padding(padding: const EdgeInsets.only(bottom: 16), child: Row(children: [
+          for (final (name, color) in const [('Women', C.coral), ('Men', C.sky)]) ...[Container(width: 18, height: 14, decoration: BoxDecoration(color: color, borderRadius: dee(7, 2))), const SizedBox(width: 7), Text(name, style: T.bold), const SizedBox(width: 18)],
+        ])),
+        for (final (what, w, m, note) in const [('Upper body strength', .55, 1.0, 'Women about 50 to 60 percent of men'), ('Lower body strength', .7, 1.0, 'Women about 60 to 75 percent of men'), ('Growth rate from training', .97, 1.0, 'About the same')])
+          Padding(padding: const EdgeInsets.only(bottom: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(what, style: T.bold), const SizedBox(height: 6), Bar(w, height: 14), const SizedBox(height: 3), Bar(m, height: 14, color: C.sky), const SizedBox(height: 5), Text('$note, on average', style: T.small)])),
       ]);
 }
 

@@ -2,6 +2,7 @@
 import functools
 import http.server
 import pathlib
+import socketserver
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "build" / "web"
@@ -19,4 +20,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
-http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), functools.partial(Handler, directory=str(ROOT))).serve_forever()
+class Server(http.server.ThreadingHTTPServer):
+    def server_bind(self):
+        # The usual version looks up this computer's name first, which can take half a minute on a Mac.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = "localhost", self.server_address[1]
+
+
+Server(("127.0.0.1", int(sys.argv[1])), functools.partial(Handler, directory=str(ROOT))).serve_forever()

@@ -186,7 +186,7 @@ class RecipePage extends StatelessWidget {
     return Screen(back: true, title: r.name, line: '${r.time}. One portion: ${f.kcal.round()} kcal, ${f.protein.round()} g protein, ${f.carbs.round()} g carbs, ${f.fat.round()} g fat.', wide: 820, foot: s.signedIn ? Go('Add to today', () => foodSheet(context, f), full: true) : null, children: [
       Cols(min: 300, gap: 40, runGap: 0, [
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const H('You need', top: 8), Points(r.need)]),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const H('Do this', top: 8), for (final (i, x) in r.steps.indexed) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 28, child: Text('${i + 1}', style: T.num(18))), Expanded(child: Text(x, style: T.body))]))]),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const H('Do this'), for (final (i, x) in r.steps.indexed) Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 28, child: Text('${i + 1}', style: T.num(18))), Expanded(child: Text(x, style: T.body))]))]),
       ]),
       const H('Make it fit you'),
       for (final (goal, change) in r.variants) Row1(goal, line: change),

@@ -35,9 +35,9 @@ Widget frame(Widget child) => RepaintBoundary(key: const Key('shot'), child: Mat
 void main() {
   testWidgets('moves', (t) async {
     await fonts();
-    await t.binding.setSurfaceSize(const Size(1500, 580));
+    await t.binding.setSurfaceSize(const Size(1500, 680));
     final one = {for (final e in exercises.reversed) e.move: e}.values.toList().reversed.toList();
-    for (final (n, part) in [one.take(28).toList(), one.skip(28).toList()].indexed) {
+    for (final (n, part) in [one.take(33).toList(), one.skip(33).toList()].indexed) {
       await t.pumpWidget(frame(Wrap(children: [
         for (final e in part)
           SizedBox(width: 250, height: 112, child: Column(children: [

@@ -7,15 +7,18 @@ class Fig {
   final Offset hip, foot;
   final Offset? hand, grip, el, hand2, foot2;
   final double torso, toe, bend, head, shrug, elbow, knee, palm;
+
+  /// Where the far foot points, when it differs from the near one.
+  final double? toe2;
   const Fig(this.hip, this.torso, this.foot,
-      {this.hand, this.grip, this.el, this.hand2, this.foot2, this.toe = 90, this.bend = 0, this.head = 0, this.shrug = 0, this.elbow = 1, this.knee = -1, this.palm = -1});
+      {this.hand, this.grip, this.el, this.hand2, this.foot2, this.toe = 90, this.bend = 0, this.head = 0, this.shrug = 0, this.elbow = 1, this.knee = -1, this.palm = -1, this.toe2});
 
   static Fig lerp(Fig a, Fig b, double t) {
     double d(double x, double y) => x + (y - x) * t;
     Offset? o(Offset? x, Offset? y) => x == null || y == null ? (x ?? y) : Offset.lerp(x, y, t);
     return Fig(Offset.lerp(a.hip, b.hip, t)!, d(a.torso, b.torso), Offset.lerp(a.foot, b.foot, t)!,
         hand: o(a.hand, b.hand), grip: o(a.grip, b.grip), el: o(a.el, b.el), hand2: o(a.hand2, b.hand2), foot2: o(a.foot2, b.foot2),
-        toe: d(a.toe, b.toe), bend: d(a.bend, b.bend), head: d(a.head, b.head), shrug: d(a.shrug, b.shrug), elbow: a.elbow, knee: a.knee, palm: a.palm < 0 ? -1 : d(a.palm, b.palm));
+        toe: d(a.toe, b.toe), bend: d(a.bend, b.bend), head: d(a.head, b.head), shrug: d(a.shrug, b.shrug), elbow: a.elbow, knee: a.knee, palm: a.palm < 0 ? -1 : d(a.palm, b.palm), toe2: a.toe2);
   }
 }
 
@@ -58,7 +61,7 @@ Joints solve(Fig f, {bool front = false}) {
   final two = f.foot2 != null ? _reach(f.hip, f.foot2!, _leg, _leg, f.knee) : null;
   final arm2 = f.hand2 != null ? _reach(top, f.hand2!, _upper, _fore, f.elbow) : null;
   return Joints(head, top, top, e, w, f.hip, k, a, a + polar(f.toe, 9), mid,
-      elbow2: arm2?.$1, hand2: arm2?.$2, shoulder2: arm2 == null ? null : top, knee2: two?.$1, foot2: two?.$2, toe2: two == null ? null : two.$2 + polar(f.toe + 15, 8), hip2: two == null ? null : f.hip,
+      elbow2: arm2?.$1, hand2: arm2?.$2, shoulder2: arm2 == null ? null : top, knee2: two?.$1, foot2: two?.$2, toe2: two == null ? null : two.$2 + polar(f.toe2 ?? f.toe + 15, 8), hip2: two == null ? null : f.hip,
       palm: f.palm < 0 ? null : w + polar(f.palm, 7));
 }
 
@@ -94,7 +97,7 @@ class Move {
     if (f.el != null && !front) hand = f.el! + swing(j.elbow, j.hand, k.elbow, k.hand);
     if (arc == 'arm') hand = now.shoulder + swing(j.shoulder, j.elbow, k.shoulder, k.elbow) + swing(j.elbow, j.hand, k.elbow, k.hand);
     if (arc == 'leg') foot = now.hip + swing(j.hip, j.knee, k.hip, k.knee) + swing(j.knee, j.foot, k.knee, k.foot);
-    return Fig(f.hip, f.torso, foot ?? f.foot, hand: hand ?? f.hand, grip: hand == null ? f.grip : null, el: f.el, hand2: f.hand2, foot2: f.foot2, toe: f.toe, bend: f.bend, head: f.head, shrug: f.shrug, elbow: f.elbow, knee: f.knee, palm: f.palm);
+    return Fig(f.hip, f.torso, foot ?? f.foot, hand: hand ?? f.hand, grip: hand == null ? f.grip : null, el: f.el, hand2: f.hand2, foot2: f.foot2, toe: f.toe, bend: f.bend, head: f.head, shrug: f.shrug, elbow: f.elbow, knee: f.knee, palm: f.palm, toe2: f.toe2);
   }
 }
 
@@ -164,7 +167,7 @@ const moves = <String, Move>{
   'wrist': Move(Fig(Offset(38, 82), 26, Offset(60, 107), el: Offset(50, 71), hand: Offset(65, 76), palm: 150), Fig(Offset(38, 82), 26, Offset(60, 107), el: Offset(50, 71), hand: Offset(65, 76), palm: 40),
       badA: Fig(Offset(38, 82), 26, Offset(60, 107), el: Offset(50, 71), hand: Offset(65, 76), palm: 120), badB: Fig(Offset(38, 82), 22, Offset(60, 107), el: Offset(50, 69), hand: Offset(62, 60), palm: 60), fault: 'elbow', scene: _seat),
   'overhead_ext': Move(Fig(_st, 2, _ft, el: Offset(55, 13.5), hand: Offset(43, 22)), Fig(_st, 2, _ft, el: Offset(54, 13.5), hand: Offset(54, -1.5)),
-      badA: Fig(Offset(56, 60), 340, _ft, el: Offset(54, 18), hand: Offset(40, 22), bend: -6), badB: Fig(Offset(56, 60), 338, _ft, el: Offset(56, 18), hand: Offset(62, 4), bend: -6), fault: 'spine'),
+      badA: Fig(Offset(56, 60), 340, _ft, el: Offset(54, 18), hand: Offset(40, 22), bend: -6), badB: Fig(Offset(56, 60), 338, _ft, el: Offset(56, 18), hand: Offset(62, 4), bend: -6), fault: 'spine', pulley: Offset(6, 106)),
   'skull': Move(Fig(Offset(72, 78), 272, Offset(92, 107), el: Offset(38, 60.5), hand: Offset(24, 64)), Fig(Offset(72, 78), 272, Offset(92, 107), el: Offset(38, 60.5), hand: Offset(36, 45.5)),
       badA: Fig(Offset(72, 78), 272, Offset(92, 107), el: Offset(27, 69), hand: Offset(13, 74)), badB: Fig(Offset(72, 78), 272, Offset(92, 107), el: Offset(46, 60.5), hand: Offset(50, 46)), fault: 'elbow', scene: _bench),
   'pushdown': Move(Fig(_st, 4, _ft, el: Offset(49, 47), hand: Offset(62, 40)), Fig(_st, 4, _ft, el: Offset(49, 47), hand: Offset(55, 61)),
@@ -210,6 +213,27 @@ const moves = <String, Move>{
   'neck': Move(Fig(Offset(70, 104), 270, Offset(100, 107), hand: Offset(71, 107)), Fig(Offset(70, 104), 270, Offset(100, 107), hand: Offset(71, 107), head: 38), load: 'none'),
   'run': Move(Fig(Offset(56, 60), 9, Offset(76, 98), foot2: Offset(26, 86), hand: Offset(42, 54), hand2: Offset(76, 40)), Fig(Offset(56, 60), 9, Offset(26, 86), foot2: Offset(76, 98), hand: Offset(76, 40), hand2: Offset(42, 54)),
       badA: Fig(Offset(52, 62), 354, Offset(92, 104), foot2: Offset(18, 88), hand: Offset(34, 50), hand2: Offset(72, 30)), badB: Fig(Offset(52, 62), 354, Offset(18, 88), foot2: Offset(92, 104), hand: Offset(72, 30), hand2: Offset(34, 50)), fault: 'foot', gait: true),
+  'good_morning': Move(Fig(_st, 4, _ft, grip: Offset(-1, 4)), Fig(Offset(34, 67), 78, _ft, grip: Offset(-1, 4)),
+      badB: Fig(Offset(34, 84), 44, _ft, grip: Offset(-1, 4)), fault: 'knee', load: 'shoulder'),
+  'sumo': Move(Fig(Offset(36, 83), 42, _ft, hand: Offset(55, 95)), Fig(_st, 2, _ft, hand: Offset(53, 62)),
+      badA: Fig(Offset(33, 68), 80, _ft, hand: Offset(58, 95), bend: 4), badB: Fig(Offset(38, 64), 50, _ft, hand: Offset(58, 76), bend: 5), fault: 'hip'),
+  'back_ext': Move(Fig(Offset(58, 66), 150, Offset(24, 100), grip: Offset(-9, -4), toe: 135), Fig(Offset(58, 66), 45, Offset(24, 100), grip: Offset(-1, 10), toe: 135),
+      badB: Fig(Offset(58, 66), 12, Offset(24, 100), grip: Offset(7, 9), toe: 135, bend: -6), fault: 'spine', load: 'none',
+      scene: [(Offset(51, 85), Offset(63, 73)), (Offset(56, 79), Offset(56, 111)), (Offset(14, 96), Offset(29, 111))]),
+  'hack_squat': Move(Fig(Offset(47, 63), 330, Offset(74, 103), grip: Offset(7, 5), toe: 60), Fig(Offset(58, 82), 330, Offset(74, 103), grip: Offset(7, 5), toe: 60),
+      badB: Fig(Offset(50, 68), 330, Offset(74, 103), grip: Offset(7, 5), toe: 60), fault: 'knee', load: 'none', scene: [(Offset(24, 39), Offset(65, 110)), (Offset(68, 112), Offset(91, 98))]),
+  'db_row': Move(Fig(Offset(40, 62), 78, Offset(31, 107), hand: Offset(69, 86), hand2: Offset(73, 83), foot2: Offset(17, 86), toe2: 270), Fig(Offset(40, 62), 78, Offset(31, 107), hand: Offset(58, 68), hand2: Offset(73, 83), foot2: Offset(17, 86), toe2: 270),
+      badB: Fig(Offset(40, 62), 56, Offset(31, 107), hand: Offset(54, 54), hand2: Offset(73, 80), foot2: Offset(17, 86), toe2: 270, bend: 3), fault: 'shoulder', scene: [(Offset(6, 92), Offset(82, 92)), (Offset(14, 92), Offset(14, 111)), (Offset(74, 92), Offset(74, 111))]),
+  'supported_row': Move(Fig(Offset(38, 72), 48, Offset(15, 106), hand: Offset(66, 82)), Fig(Offset(38, 72), 48, Offset(15, 106), hand: Offset(53, 68)),
+      badB: Fig(Offset(38, 72), 16, Offset(15, 106), hand: Offset(47, 58), bend: -3), fault: 'spine', scene: [(Offset(45, 77), Offset(69, 55)), (Offset(56, 67), Offset(56, 111)), (Offset(42, 111), Offset(70, 111))]),
+  'behind_curl': Move(Fig(Offset(56, 60), 5, Offset(62, 107), foot2: Offset(44, 104), el: Offset(50, 45), hand: Offset(43, 58)), Fig(Offset(56, 60), 5, Offset(62, 107), foot2: Offset(44, 104), el: Offset(50, 45), hand: Offset(61, 35)),
+      badA: Fig(Offset(30, 60), 2, Offset(34, 107), foot2: Offset(20, 104), el: Offset(30, 47), hand: Offset(27, 62)), badB: Fig(Offset(30, 60), 2, Offset(34, 107), foot2: Offset(20, 104), el: Offset(30, 47), hand: Offset(40, 36)), fault: 'foot', pulley: Offset(4, 106)),
+  'concentration': Move(Fig(Offset(36, 82), 40, Offset(62, 107), el: Offset(58, 76), hand: Offset(61, 91)), Fig(Offset(36, 82), 40, Offset(62, 107), el: Offset(58, 76), hand: Offset(70, 67)),
+      badA: Fig(Offset(36, 82), 30, Offset(62, 107), el: Offset(54, 73), hand: Offset(58, 88)), badB: Fig(Offset(36, 82), 350, Offset(62, 107), el: Offset(38, 68), hand: Offset(50, 59), bend: -3), fault: 'spine', scene: _seat),
+  'side_plank': Move(Fig(Offset(59, 93.5), 77.4, Offset(12, 104), el: Offset(88, 104), hand: Offset(102, 105), hand2: Offset(88, 55), toe: 257), Fig(Offset(59, 92.5), 77, Offset(12, 104), el: Offset(88, 104), hand: Offset(102, 105), hand2: Offset(88, 54), toe: 257),
+      badA: Fig(Offset(59, 102), 60, Offset(12, 104), el: Offset(86, 104), hand: Offset(100, 105), hand2: Offset(85, 55), toe: 265), badB: Fig(Offset(59, 103), 59, Offset(12, 104), el: Offset(86, 104), hand: Offset(100, 105), hand2: Offset(85, 55), toe: 265), fault: 'hip'),
+  'raise_cable': Move(Fig(Offset(60, 60), 0, Offset(67, 107), hand: Offset(70, 62), hand2: Offset(46, 58), elbow: -1), Fig(Offset(60, 60), 0, Offset(67, 107), hand: Offset(100, 32), hand2: Offset(46, 58), elbow: -1),
+      badB: Fig(Offset(60, 60), 342, Offset(67, 107), hand: Offset(91, 28), hand2: Offset(38, 56), elbow: -1), fault: 'hip', front: true, pulley: Offset(6, 64), arc: 'arm'),
 };
 
 /// Muscle region -> the part of the figure that lights up.

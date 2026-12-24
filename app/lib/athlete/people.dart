@@ -201,7 +201,7 @@ class PostView extends StatelessWidget {
         Face(by.name, size: 42), const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: InkWell(onTap: by.listed ? () => context.push('/people/trainer/${by.id}') : null, child: Text.rich(TextSpan(text: by.name, style: T.bold, children: [TextSpan(text: '  ${by.listed ? 'Trainer, ' : ''}${when(p.at, s.now).toLowerCase()}', style: T.small)])))),
+            Expanded(child: InkWell(onTap: by.listed ? () => context.push('/people/trainer/${by.id}') : null, child: Text.rich(TextSpan(text: by.name, style: T.bold, children: [TextSpan(text: '  ${by.listed ? 'Trainer, ' : ''}${whenIn(p.at, s.now)}', style: T.small)])))),
             SafetyMenu(p.by, p.text, 'Post', p.id),
           ]),
           if (p.question) const Padding(padding: EdgeInsets.only(bottom: 6), child: Tag('Question')),
@@ -248,7 +248,7 @@ class _PostPageState extends State<PostPage> {
         for (final r in p.replies.where((r) => s.people.containsKey(r.by) && !s.mine.blocked.contains(r.by)))
           Padding(padding: const EdgeInsets.only(left: 24, top: 16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Face(s.people[r.by]!.name, size: 34), const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text.rich(TextSpan(text: s.people[r.by]!.name, style: T.bold, children: [TextSpan(text: '  ${s.people[r.by]!.listed ? 'Trainer, ' : ''}${when(r.at, s.now).toLowerCase()}', style: T.small)])), Text(r.text, style: T.body)])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text.rich(TextSpan(text: s.people[r.by]!.name, style: T.bold, children: [TextSpan(text: '  ${s.people[r.by]!.listed ? 'Trainer, ' : ''}${whenIn(r.at, s.now)}', style: T.small)])), Text(r.text, style: T.body)])),
             SafetyMenu(r.by, r.text, 'Reply', p.id),
           ])),
       ],

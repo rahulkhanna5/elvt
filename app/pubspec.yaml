@@ -18,6 +18,8 @@ dependencies:
   image_picker: ^1.2.4
   material_ui: ^1.1.0
   path_parsing: ^1.1.0
+  # Newer versions need Xcode 16.3 or later. Drop this line after updating Xcode.
+  shared_preferences_foundation: 2.5.7
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
   web: ^1.1.2

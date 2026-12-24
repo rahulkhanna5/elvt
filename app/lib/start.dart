@@ -45,9 +45,11 @@ class _WelcomeState extends State<Welcome> {
   @override
   Widget build(BuildContext context) {
     final (view, head) = _tour[i];
-    final wide = isWide(context), h = headById[head]!;
+    final wide = isWide(context), h = headById[head]!, screen = MediaQuery.of(context);
+    // Leaves room for the three choices and both buttons on one screen.
+    final tall = (screen.size.height - screen.padding.vertical - 505).clamp(170.0, 360.0);
     final body = Column(mainAxisSize: MainAxisSize.min, children: [
-      BodyMap(view: view, main: {head}, height: wide ? 620 : 330, onTap: (r) => _guest('/learn/muscle/${muscleOfHead[r]!.id}?head=$r')),
+      BodyMap(view: view, main: {head}, height: wide ? 620 : tall, onTap: (r) => _guest('/learn/muscle/${muscleOfHead[r]!.id}?head=$r')),
       const SizedBox(height: 10),
       InkWell(
         borderRadius: dee(20), onTap: () => _guest('/learn/muscle/${muscleOfHead[head]!.id}?head=$head'),
@@ -55,7 +57,7 @@ class _WelcomeState extends State<Welcome> {
       ),
     ]);
     final words = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-      Semantics(header: true, child: Text('Know your body.\nBeat last time.', style: wide ? T.hero.copyWith(fontSize: 58) : T.hero.copyWith(fontSize: 35))),
+      Semantics(header: true, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Know your body.\nBeat last time.', style: T.hero.copyWith(fontSize: wide ? 58 : 35)))),
       SizedBox(height: wide ? 34 : 18),
       for (final (id, name, line) in paths) Row1(name, line: line, onTap: () => context.push('/join?as=$id')),
       const SizedBox(height: 20),

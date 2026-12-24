@@ -31,10 +31,10 @@ class Overview extends StatelessWidget {
           Wrap(spacing: 34, runSpacing: 14, children: [Stat('${s.messages.where((m) => m.at.isAfter(week)).length}', 'messages this week'), Stat('${s.bookings.where((b) => b.status == 'booked' && b.at.isAfter(now)).length}', 'sessions ahead'), Stat('${athletes.where((p) => p.path == 'learn').length}', 'here to learn')]),
         ]),
       ]),
-      if (waiting.isNotEmpty) ...[const H('Requests with no answer'), for (final l in waiting) Row1('${s.people[l.client]?.name} to ${s.people[l.trainer]?.name}', line: 'Asked ${when(l.since, now).toLowerCase()}')],
+      if (waiting.isNotEmpty) ...[const H('Requests with no answer'), for (final l in waiting) Row1('${s.people[l.client]?.name} to ${s.people[l.trainer]?.name}', line: 'Asked ${whenIn(l.since, now)}')],
       const H('What admins did'),
       if (s.audit.isEmpty) Text('Nothing yet.', style: T.body),
-      for (final a in s.audit.reversed.take(12)) Row1(a.what, line: '${a.who}, ${when(a.at, now).toLowerCase()}'),
+      for (final a in s.audit.reversed.take(12)) Row1(a.what, line: '${a.who}, ${whenIn(a.at, now)}'),
     ]);
   }
 }
@@ -56,7 +56,7 @@ class _AdminPeopleState extends State<AdminPeople> {
       Pick.words(const ['Everyone', 'Athletes', 'Learners', 'Trainers', 'Suspended'], kind, (v) => setState(() => kind = v)), const SizedBox(height: 10),
       if (list.isEmpty) const Empty('Nobody here.'),
       for (final p in list)
-        Row1(p.name, line: '${p.isTrainer ? 'Trainer' : p.path == 'learn' ? 'Learner' : 'Athlete'}. Joined ${when(p.joined, s.now).toLowerCase()}, last seen ${when(p.seen, s.now).toLowerCase()}', lead: Face(p.name),
+        Row1(p.name, line: '${p.isTrainer ? 'Trainer' : p.path == 'learn' ? 'Learner' : 'Athlete'}. Joined ${whenIn(p.joined, s.now)}, last seen ${whenIn(p.seen, s.now)}', lead: Face(p.name),
             end: p.suspended ? const Tag('Suspended') : null, onTap: () => _open(context, p)),
     ]);
   }
@@ -125,7 +125,7 @@ class AdminTrainers extends StatelessWidget {
       if (wait.isEmpty) const Empty('No one is waiting.') else const H('Waiting for you', top: 6),
       for (final p in wait)
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Face(p.name, size: 48, onPanel: true), const SizedBox(width: 14), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p.name, style: T.h2), Text('${p.city.isEmpty ? '' : '${p.city}. '}Applied ${when(p.joined, s.now).toLowerCase()}', style: T.small)]))]), const SizedBox(height: 12),
+          Row(children: [Face(p.name, size: 48, onPanel: true), const SizedBox(width: 14), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p.name, style: T.h2), Text('${p.city.isEmpty ? '' : '${p.city}. '}Applied ${whenIn(p.joined, s.now)}', style: T.small)]))]), const SizedBox(height: 12),
           Text(p.bio, style: T.body), const SizedBox(height: 10), Text('Says they hold: ${p.proof.isEmpty ? 'nothing given' : p.proof}', style: T.bold), Text('Ask to see it before you approve.', style: T.small), const SizedBox(height: 12),
           Wrap(spacing: 8, runSpacing: 8, children: [for (final k in p.skills) Tag(k)]), const SizedBox(height: 14),
           Wrap(spacing: 8, children: [Go('Approve', () => s.decide(p, true)), TextButton(onPressed: () => s.decide(p, false), child: const Text('Decline'))]),
