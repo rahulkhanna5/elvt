@@ -1,0 +1,33 @@
+FAIL  the login page opens
+FAIL  the sample athlete gets in
+FAIL  Premium is a free preview, with nothing to buy
+FAIL  the counter page opens
+FAIL  Android asks before the camera is used
+FAIL  it is watching for a person
+PASS  it is still running
+PASS  nothing crashed
+PASS  no usage report is sent to Google  0 lines about it
+FAIL  the alarm page opens
+FAIL  The alarm page says what the phone must allow  TypeError: 'bool' object is not subscriptable
+PASS  Android closed the app
+FAIL  the screen is off and the app is not running  Tue Dec 29 05:59:44 IST 2026, next alarm ['Next alarm clock information:']
+FAIL  it rang by itself  Tue Dec 29 06:00:34 IST 2026
+FAIL  it woke the screen
+FAIL  it makes a sound on the alarm volume
+FAIL  it opened on the lock screen
+PASS  left the app
+FAIL  it rang again within a minute  Tue Dec 29 06:02:26 IST 2026
+FAIL  the reps page is there
+FAIL  the reps are done
+PASS  it is quiet
+PASS  closed again
+PASS  and it stays quiet  next alarm ['Next alarm clock information:']
+PASS  restarted, and the app was not opened
+FAIL  it rang  Wed Dec 30 06:00:41 UTC 2026
+FAIL  the check-in offers it
+FAIL  Android shows what Deltoid wants to read
+FAIL  back in Deltoid, it looked
+FAIL  the profile has a way back to these settings
+PASS  no crash at any time
+
+10 passed, 21 failed

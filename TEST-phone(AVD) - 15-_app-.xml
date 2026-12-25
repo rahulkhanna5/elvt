@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="2" failures="1" errors="0" skipped="0" time="16.101" timestamp="2026-12-25T09:48:25" hostname="localhost">
+  <testsuite name="com.deltoid.deltoid.PhoneTest" tests="2" failures="1" errors="0" skipped="0" time="13.321" timestamp="2026-12-25T09:48:25" hostname="localhost">
+    <properties>
+      <property name="device" value="phone(AVD) - 15" />
+      <property name="flavor" value="" />
+      <property name="project" value=":app" />
+    </properties>
+    <testcase name="aWatchFillsInTheLog" classname="com.deltoid.deltoid.PhoneTest" time="8.919">
+      <failure>java.lang.NullPointerException: null cannot be cast to non-null type kotlin.Double
+at com.deltoid.deltoid.PhoneTest.aWatchFillsInTheLog(PhoneTest.kt:88)
+</failure>
+    </testcase>
+    <testcase name="theCameraCounterFindsABody" classname="com.deltoid.deltoid.PhoneTest" time="4.402" />
+  </testsuite>
+</testsuites>
