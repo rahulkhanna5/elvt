@@ -4,6 +4,8 @@ A fitness app that teaches the body, plans training and food, and connects athle
 
 Three portals in one Flutter app: **athlete**, **trainer** and **admin**. Guests can read the whole Learn library without an account.
 
+Open it: **https://deltoid-app.vercel.app**
+
 ## Run it
 
 ```bash
@@ -25,6 +27,16 @@ If that stops with "Failed to launch AssetCatalogSimulatorAgent", Apple's icon t
 ```bash
 cd app && FLUTTER_XCODE_EXCLUDED_SOURCE_FILE_NAMES="*.xcassets" flutter build ios --simulator --debug
 ```
+
+## Publish the website
+
+It lives in the Vercel project `deltoid-app` (free plan, for non-commercial use only). Log in once with `npx vercel login`. Then, after the checks below pass:
+
+```bash
+npx vercel build --prod && npx vercel deploy --prebuilt --prod
+```
+
+`vercel.json` holds the settings. To publish on every push instead, give Vercel access to this repository on GitHub and connect it in the project's Git settings.
 
 ## What is where
 

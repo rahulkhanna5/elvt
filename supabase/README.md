@@ -60,6 +60,7 @@ where id = (select id from auth.users where email = 'you@example.com');
 ## Before launch
 
 - **Confirm emails.** Authentication, Sign In / Providers, then Confirm email under User Signups at the top. Press Save changes. It can be off while you test, so anyone can sign up at once. Turn it back on before launch, or people can sign up with an address that is not theirs.
+- **Address in emails.** Authentication, URL Configuration, Site URL: `https://deltoid-app.vercel.app`. Links in emails open there.
 - **Email service.** Supabase's own email only reaches your team and sends a few an hour. Connect a service (custom SMTP) for real people.
 - **Leaked passwords.** Turn on leaked-password protection in the same place, if your plan has it.
 - **Sleeping project.** A free project pauses after about a week without use. Resume it in the dashboard.
