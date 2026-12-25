@@ -4,7 +4,7 @@ The tables, access rules and admin actions behind accounts, chat, bookings and t
 
 The app talks to the Supabase project **Deltoid** (`ausptzbmtsajeeqrusjy`, Mumbai, free plan). Its address and publishable key are in `app/lib/store/server.dart`. That key is meant to be public: the rules here decide what it can do. Never put the secret or `service_role` key in the app or in this repository.
 
-**Status on 25 December 2026: the project exists, and the four files in `migrations` are still to be applied.** Until then, use the sample accounts.
+**Status on 25 December 2026: all four files in `migrations` are applied.** They were pasted into the SQL editor and match the tested version.
 
 ## Check it on your own machine
 
@@ -24,7 +24,15 @@ node supabase/test/server.mjs 8788
 cd app && flutter run -d chrome --dart-define=SUPABASE_URL=http://localhost:8788
 ```
 
-## Apply the tables
+## Change the tables later
+
+Add a new file to `migrations` and never edit an old one. Because the first four were pasted in, the Supabase command line does not know about them yet. Tell it once, after `link` and before the first `push`:
+
+```bash
+supabase migration repair --status applied 20261225090000 20261225090100 20261225090200 20261225090300
+```
+
+Then, for each change:
 
 ```bash
 supabase link --project-ref ausptzbmtsajeeqrusjy
