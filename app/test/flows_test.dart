@@ -31,6 +31,8 @@ void main() {
     expect(guard(s, '/admin/reports'), '/today');
     expect(guard(s, '/clients/sana'), '/today');
     expect(guard(s, '/'), '/today');
+    expect(guard(s, '/join'), null, reason: 'someone on a sample can still sign up');
+    expect(guard(s, '/login'), null);
     s.enterSample('meera');
     expect(guard(s, '/admin'), '/clients');
     expect(guard(s, '/clients/aarav'), null);

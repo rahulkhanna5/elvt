@@ -75,6 +75,7 @@ String? guard(Store s, String path) {
   if (me == null) return open(path) ? null : '/join';
   if (me.suspended) return path == '/stopped' ? null : '/stopped';
   if (!me.ready) return path == '/setup' ? null : '/setup';
+  if (me.sample && at(['/login', '/join'])) return null; // trying a sample never blocks a real account
   if (path == '/' || at(['/login', '/join', '/setup', '/stopped'])) return homeOf(me);
   if (at(['/admin']) && me.role != 'admin') return homeOf(me);
   if (at(['/clients', '/schedule']) && me.role != 'trainer') return homeOf(me);

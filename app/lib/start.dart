@@ -117,7 +117,10 @@ class _LoginState extends State<Login> {
         Text('Made-up people, ready to explore. No password.', style: T.small),
         const SizedBox(height: 6),
         for (final (id, name, line) in const [('aarav', 'Aarav, an athlete', 'Two months of training, a 10K coming up'), ('meera', 'Meera, a trainer', '13 clients, 3 in person and 10 online'), ('admin', 'Admin', 'Joins, trainers, reports')])
-          Row1(name, line: line, lead: Face(name), onTap: () => context.readStore.enterSample(id)),
+          Row1(name, line: line, lead: Face(name), onTap: () {
+            context.readStore.enterSample(id);
+            context.go('/');
+          }),
       ]);
 }
 

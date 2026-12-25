@@ -93,6 +93,16 @@ void main() {
     _node.kill();
   });
 
+  test('signing up from inside a sample account gives a real, separate one', () async {
+    final p = Phone();
+    p.s.enterSample('meera');
+    expect(await p.s.join(name: 'Sam', email: 'sam@example.test', password: pass, adult: true, path: 'learn'), null);
+    expect(p.s.real, true);
+    expect(p.s.me!.name, 'Sam');
+    expect(p.s.me!.sample, false);
+    expect(p.s.people.containsKey('meera'), false);
+  });
+
   test('signing up: age, wrong password, taken email, confirming by email', () async {
     final p = Phone();
     Future<String?> go(String mail, {bool adult = true, String pw = pass}) => p.s.join(name: 'New', email: mail, password: pw, adult: adult, path: 'learn');
