@@ -35,9 +35,19 @@ jobs:
           yes | "$T/sdkmanager" --licenses > /dev/null || true
           "$T/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo no | "$T/avdmanager" create avd -n phone -k "$IMAGE" -d pixel_6 --force
           printf 'hw.keyboard=yes\nhw.camera.front=emulated\nhw.camera.back=emulated\nhw.ramSize=3072\ndisk.dataPartition.size=6G\n' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" install -q uiautomator2
+      - name: Switch the phone on
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"; exec > >(tee -a "$RUNNER_TEMP/out/steps.txt") 2>&1
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && break; sleep 3; done
+          [ "$(adb shell getprop sys.boot_completed)" = 1 ]
+          adb shell settings put system screen_off_timeout 1800000
+          adb shell getprop ro.build.fingerprint
       - name: Build the app
         working-directory: app
         run: |
@@ -45,17 +55,13 @@ jobs:
           flutter build apk --release --target-platform android-x64
           mkdir -p "$RUNNER_TEMP/apk" && cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/apk/"
           flutter build apk --debug --target-platform android-x64
-      - name: Switch the phone on
-        run: |
-          mkdir -p "$RUNNER_TEMP/out"; exec > >(tee -a "$RUNNER_TEMP/out/steps.txt") 2>&1
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Test the camera counter and the watch data
         id: parts
         continue-on-error: true
         working-directory: app/android
         run: |
           mkdir -p "$RUNNER_TEMP/out"; exec > >(tee -a "$RUNNER_TEMP/out/steps.txt") 2>&1
+          adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
           ./gradlew app:connectedDebugAndroidTest -Ptarget-platform=android-x64
       - name: Use the finished app like a person
         id: person
