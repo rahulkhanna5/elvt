@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alarm.kt finds this sound by name, which the finished build cannot see. Without this line it is thrown away and the alarm is silent. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/alarm"/>

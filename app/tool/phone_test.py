@@ -78,6 +78,15 @@ class Phone:
         return None
 
 
+def allow(words):
+    """Android ignores a tap while its question is still sliding in, so this looks whether the question went away."""
+    for _ in range(4):
+        time.sleep(1.5)
+        if not phone.tap(words, 10) or not phone.find(words, 2):
+            break
+    return not phone.find(words, 1)
+
+
 def start(*taps):
     """Opens the app afresh and taps through it. Android forgets a stopped app's alarms, so never use this while one is set."""
     sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard')
@@ -112,10 +121,14 @@ def ringing():
     return bool(re.search(rf'NotificationRecord\([^\n]*pkg={APP}', n))
 
 
-def sounding():
-    uid = re.search(r'(?:userId|appId)=(\d+)', sh(f'dumpsys package {APP}'))
-    audio = sh('dumpsys audio')
-    return any('state:started' in l and 'USAGE_ALARM' in l for l in audio.splitlines()), uid and uid[1]
+def sounding(secs=0):
+    """What is playing on the alarm volume now, or nothing. Every line about it is kept, to see why when it is silent."""
+    def now():
+        lines = [l.strip() for l in sh('dumpsys audio').splitlines() if 'USAGE_ALARM' in l]
+        with open(OUT / 'sound.txt', 'a') as f:
+            f.write(sh('date') + '\n'.join(lines) + '\n\n')
+        return next((l[:160] for l in lines if 'state:started' in l), None)
+    return until(now, secs, .3)
 
 
 def awake():
@@ -154,7 +167,7 @@ def opens():
     note(phone.find('Hello, Aarav', 20), 'the sample athlete gets in')
     snap('today')
     start('^Your profile$', '^Premium')
-    note(phone.find('Preview Premium, no payment', 20) and not phone.find('Start Premium', 2), 'Premium is a free preview, with nothing to buy')
+    note(phone.find('Payments are not connected yet, so nothing is charged', 20) and not phone.find('Start Premium', 2), 'Premium is a free preview, with nothing to buy')
     snap('premium')
 
 
@@ -163,7 +176,7 @@ def camera():
     sh('logcat -c')
     start('^Train$', '^Count reps', '^Squats$')
     note(phone.tap('Start the camera', 20), 'the counter page opens')
-    note(phone.tap('(?i)while using the app', 15), 'Android asks before the camera is used')
+    note(phone.find('(?i)while using the app', 15) and allow('(?i)while using the app'), 'Android asks before the camera is used')
     note(phone.find('Looking for you', 40) and not phone.find('cannot run|busy|No camera', 1), 'it is watching for a person')
     time.sleep(6)
     snap('camera')
@@ -189,7 +202,7 @@ def permits():
     note(phone.find('more step', 10), 'it lists what is missing')
     snap('alarm-needs')
     note(phone.tap('Let it make a sound', 5), 'asking for notifications')
-    note(phone.tap('^Allow$', 10), 'Android shows its own question')
+    note(phone.find('^Allow$', 10) and allow('^Allow$'), 'Android shows its own question')
     note(phone.tap('Let it ring on time', 5), 'asking for alarms')
     time.sleep(2)
     snap('android-settings')
@@ -219,7 +232,7 @@ def closed():
     note(not awake() and not running(), 'the screen is off and the app is not running', f'{sh("date").strip()}, next alarm {planned()}')
     note(until(lambda: ringing() or front(), 80), 'it rang by itself', sh('date').strip())
     note(until(awake, 10), 'it woke the screen')
-    note(until(lambda: sounding()[0], 15), 'it makes a sound on the alarm volume')
+    note(s := sounding(15), 'it makes a sound on the alarm volume', s)
     time.sleep(4)
     snap('ringing')
     note(front(), 'it opened on the lock screen')
@@ -230,6 +243,7 @@ def again():
     sh('input keyevent KEYCODE_HOME')
     note(until(lambda: not front(), 10), 'left the app')
     note(until(ringing, 80, 2), 'it rang again within a minute', sh('date').strip())
+    note(s := sounding(10), 'and it sounds without the app being open', s)
     snap('ringing-again')
 
 
@@ -245,7 +259,7 @@ def reps():
     note(phone.find('Good morning', 10), 'the reps are done')
     snap('done')
     time.sleep(3)
-    note(not ringing() and not sounding()[0], 'it is quiet')
+    note(not ringing() and not sounding(3), 'it is quiet')
     note(close(), 'closed again')
     time.sleep(70)
     note(not ringing() and not front(), 'and it stays quiet', f'next alarm {planned()}')
@@ -255,6 +269,7 @@ def restart():
     """It still rings after a restart, without opening the app"""
     global phone
     crash.extend(crashes())  # the log does not survive
+    (OUT / 'log-before-restart.txt').write_text('\n'.join(adb('logcat', '-d').splitlines()[-6000:]))
     adb('reboot')
     time.sleep(15)
     adb('wait-for-device', t=240)
@@ -269,6 +284,7 @@ def restart():
     clock(day + dt.timedelta(days=1))
     sh('input keyevent KEYCODE_SLEEP')
     note(until(lambda: ringing() or front(), 90), 'it rang', sh('date').strip())
+    note(s := sounding(15), 'it sounds', s)
     time.sleep(5)
     phone = Phone()
     snap('ringing-after-restart')
