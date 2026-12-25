@@ -85,6 +85,7 @@ class PhoneTest {
             assertTrue("Health Connect answers", done.await(20, TimeUnit.SECONDS))
         }
         assertEquals("ok", state)
+        assertEquals("all of it arrived: $got", setOf("sleep", "steps", "pulse", "runs"), got.filterValues { it != null }.keys)
         assertEquals(4.5, got["sleep"] as Double, .01)
         assertEquals(8123L, got["steps"])
         assertEquals(54L, got["pulse"])

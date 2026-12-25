@@ -43,6 +43,10 @@ def snap(name):
     global shots
     shots += 1
     (OUT / f'{shots:02d}-{name}.png').write_bytes(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout)
+    try:
+        (OUT / f'{shots:02d}-{name}.txt').write_text('\n'.join(n[0] for n in phone.seen() if n[0]))
+    except Exception as e:
+        print('   no words for this picture:', e)
 
 
 class Phone:
@@ -74,11 +78,16 @@ class Phone:
         return None
 
 
-def start(route):
-    """Opens the app at a page. Android forgets a stopped app's alarms, so never use this while one is set."""
+def start(*taps):
+    """Opens the app afresh and taps through it. Android forgets a stopped app's alarms, so never use this while one is set."""
+    sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard')
     sh(f'am force-stop {APP}')
-    sh(f'am start -W -n {APP}/.MainActivity --es route "{route}"')
+    sh(f'am start -W -n {APP}/.MainActivity')
     time.sleep(3)
+    for words in taps:
+        if not phone.tap(words, 20):
+            snap('stuck')
+            raise LookupError(f'nothing on the screen says "{words}"')
 
 
 def clock(when):
@@ -118,7 +127,9 @@ def front():
 
 
 def planned():
-    return re.findall(rf'{APP}.*?triggerTime=([\d-]+ [\d:]+)', sh('dumpsys alarm'), re.S)[:1] or [l.strip() for l in sh('dumpsys alarm').splitlines() if 'Next wake from idle' in l or 'Next alarm clock' in l]
+    """What Android has set for the app, for the report."""
+    lines = sh('dumpsys alarm').splitlines()
+    return [' '.join(x.strip() for x in lines[i:i + 3])[:260] for i, l in enumerate(lines) if APP in l and 'RTC_WAKEUP' in l][:1]
 
 
 def part(f):
@@ -134,11 +145,11 @@ def part(f):
 
 def opens():
     """Opens, and a sample person can look around"""
-    start('/login')
-    note(phone.tap('Aarav', 40), 'the login page opens')
+    start('^Log in$')
+    note(phone.tap('^Aarav', 20), 'the login page opens')
     note(phone.find('Hello, Aarav', 20), 'the sample athlete gets in')
     snap('today')
-    start('/premium')
+    start('^Your profile$', '^Premium')
     note(phone.find('Preview Premium, no payment', 20) and not phone.find('Start Premium', 2), 'Premium is a free preview, with nothing to buy')
     snap('premium')
 
@@ -146,7 +157,7 @@ def opens():
 def camera():
     """The camera counter runs in the finished app"""
     sh('logcat -c')
-    start('/count?move=squat')
+    start('^Train$', '^Count reps', '^Squats$')
     note(phone.tap('Start the camera', 20), 'the counter page opens')
     note(phone.tap('(?i)while using the app', 15), 'Android asks before the camera is used')
     note(phone.find('Looking for you|Stand|Step|back|whole', 40), 'it is watching for a person')
@@ -162,8 +173,8 @@ def camera():
 
 def permits():
     """The alarm page says what the phone must allow"""
-    start('/alarm')
-    note(phone.find('Wake-up alarm', 20), 'the alarm page opens')
+    start('^Wake-up alarm$')
+    note(phone.find('It stops when you have done your reps', 20), 'the alarm page opens')
     switch = until(lambda: next((n for n in phone.seen() if n[4] == 'true'), None), 10)
     if switch[3] != 'true':
         sh(f'input tap {switch[1]} {switch[2]}')
@@ -182,12 +193,13 @@ def permits():
     time.sleep(1)
     sh('input keyevent KEYCODE_BACK')
     time.sleep(2)
-    if not phone.find('Wake-up alarm', 5):
+    if not phone.find('It stops when you have done your reps', 5):
         sh(f'am start -n {APP}/.MainActivity')
     sh(f'appops set {APP} USE_FULL_SCREEN_INTENT allow')
     time.sleep(2)
     snap('alarm-ready')
     note(not phone.find('Let it (make|ring)', 3), 'the list empties once allowed')
+    note(planned(), 'Android has the alarm', planned())
 
 
 def closed():
@@ -243,17 +255,18 @@ def restart():
     adb('wait-for-device')
     time.sleep(25)  # Android tells apps about the restart a little later
     note(not front(), 'restarted, and the app was not opened')
+    note(planned(), 'Android has the alarm again', planned())
     clock(day + dt.timedelta(days=1))
     sh('input keyevent KEYCODE_SLEEP')
     note(until(lambda: ringing() or front(), 60), 'it rang', sh('date').strip())
     time.sleep(5)
-    snap('ringing-after-restart')
     phone = Phone()
+    snap('ringing-after-restart')
 
 
 def watch():
     """Health Connect asks, and gives what was allowed"""
-    start('/checkin')
+    start('How did you sleep|^Check in')
     note(phone.tap('Fill in from your watch', 20), 'the check-in offers it')
     time.sleep(4)
     snap('health-connect')
@@ -263,7 +276,7 @@ def watch():
     phone.tap('^Allow$', 5)
     note(phone.find('Your watch (has shared nothing new|filled in)', 20), 'back in Deltoid, it looked')
     snap('checkin')
-    start('/me')
+    start('^Your profile$')
     note(phone.tap('Watch and health apps', 15), 'the profile has a way back to these settings')
     time.sleep(3)
     snap('health-settings')

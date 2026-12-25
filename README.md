@@ -56,7 +56,7 @@ On Android the alarm rings with the app closed, the camera counts reps inside th
 
 ### Try it on a pretend phone
 
-Every push that changes the Android part starts [a test on GitHub](.github/workflows/android.yml). It opens the app on an Android emulator, turns the camera on, sets the alarm, closes the app, moves the clock to 6:00, does the reps, restarts the phone and checks that the alarm still rings. Pictures and results land in the branch `android-test`.
+Every push that changes the Android part starts [a test on GitHub](.github/workflows/android.yml). It opens the app on an Android emulator, turns the camera on, sets the alarm, closes the app, moves the clock to 6:00, does the reps, restarts the phone and checks that the alarm still rings. Pictures and results land in the branches `android-test-person` and `android-test-parts`.
 
 If Gradle cannot download itself, one of GitHub's addresses may be unreachable from your network. Try again later or on another network.
 

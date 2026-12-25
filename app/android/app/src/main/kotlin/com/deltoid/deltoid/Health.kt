@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.aggregate.AggregateMetric
@@ -18,6 +19,7 @@ import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.Length
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -41,7 +43,7 @@ class Health(private val activity: MainActivity) {
     /** none: this phone cannot. install: Health Connect is missing or old. ask: not allowed yet. ok: allowed at least in part. */
     fun state(done: (String) -> Unit) {
         when (HealthConnectClient.getSdkStatus(activity)) {
-            HealthConnectClient.SDK_AVAILABLE -> scope.launch { done(try { if (has().isEmpty()) "ask" else "ok" } catch (e: CancellationException) { throw e } catch (e: Exception) { "none" }) }
+            HealthConnectClient.SDK_AVAILABLE -> scope.launch { done(when (orNull { has() }?.isEmpty()) { null -> "none"; true -> "ask"; false -> "ok" }) }
             HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> done("install")
             else -> done("none")
         }
@@ -64,23 +66,30 @@ class Health(private val activity: MainActivity) {
             val zone = ZoneId.systemDefault()
             val now = Instant.now()
             val today = LocalDate.now().atStartOfDay(zone)
-            val has = try { has() } catch (e: CancellationException) { throw e } catch (e: Exception) { emptySet() }
+            val has = orNull { has() } ?: emptySet()
 
-            suspend fun <T : Any> sum(metric: AggregateMetric<T>, kind: KClass<out Record>, from: Instant, to: Instant, by: Set<DataOrigin> = emptySet()): T? =
-                if (may(kind) !in has) null
-                else try { client.aggregate(AggregateRequest(setOf(metric), TimeRangeFilter.between(from, to), by))[metric] } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            /**
+             * Android's own total. It leaves out apps that are not on the person's priority list, so without a total the records are added up here.
+             * That takes the most any one app saved, because a phone and a watch often save the same thing.
+             */
+            suspend fun <T : Comparable<T>, R : Record> sum(metric: AggregateMetric<T>, kind: KClass<R>, from: Instant, to: Instant, by: Set<DataOrigin> = emptySet(), add: (List<R>) -> T): T? {
+                if (may(kind) !in has) return null
+                val span = TimeRangeFilter.between(from, to)
+                return orNull { client.aggregate(AggregateRequest(setOf(metric), span, by))[metric] }
+                    ?: orNull { client.readRecords(ReadRecordsRequest(kind, span, by, pageSize = 5000)).records.groupBy { it.metadata.dataOrigin }.values.maxOfOrNull(add) }
+            }
 
-            val sleep = sum(SleepSessionRecord.SLEEP_DURATION_TOTAL, SleepSessionRecord::class, today.minusHours(6).toInstant(), now)
-            val steps = sum(StepsRecord.COUNT_TOTAL, StepsRecord::class, today.minusDays(1).toInstant(), today.toInstant())
-            val pulse = sum(RestingHeartRateRecord.BPM_AVG, RestingHeartRateRecord::class, today.minusDays(1).toInstant(), now)
-            val runs = if (may(ExerciseSessionRecord::class) !in has) emptyList() else try {
+            val sleep = sum(SleepSessionRecord.SLEEP_DURATION_TOTAL, SleepSessionRecord::class, today.minusHours(6).toInstant(), now) { it.fold(Duration.ZERO) { all, s -> all + asleep(s) } }
+            val steps = sum(StepsRecord.COUNT_TOTAL, StepsRecord::class, today.minusDays(1).toInstant(), today.toInstant()) { it.sumOf(StepsRecord::count) }
+            val pulse = sum(RestingHeartRateRecord.BPM_AVG, RestingHeartRateRecord::class, today.minusDays(1).toInstant(), now) { it.map(RestingHeartRateRecord::beatsPerMinute).average().toLong() }
+            val runs = if (may(ExerciseSessionRecord::class) !in has) emptyList() else orNull {
                 client.readRecords(ReadRecordsRequest(ExerciseSessionRecord::class, TimeRangeFilter.between(now.minus(Duration.ofDays(14)), now), ascendingOrder = false, pageSize = 60)).records
-            } catch (e: CancellationException) { throw e } catch (e: Exception) { emptyList() }
+            } ?: emptyList()
 
             done(mapOf(
                 "sleep" to sleep?.toMinutes()?.div(60.0), "steps" to steps, "pulse" to pulse,
                 "runs" to runs.filter { it.exerciseType in kinds }.mapNotNull { r ->
-                    sum(DistanceRecord.DISTANCE_TOTAL, DistanceRecord::class, r.startTime, r.endTime, setOf(r.metadata.dataOrigin))?.let {
+                    sum(DistanceRecord.DISTANCE_TOTAL, DistanceRecord::class, r.startTime, r.endTime, setOf(r.metadata.dataOrigin)) { Length.meters(it.sumOf { d -> d.distance.inMeters }) }?.let {
                         mapOf("at" to r.startTime.toEpochMilli(), "km" to it.inKilometers, "seconds" to Duration.between(r.startTime, r.endTime).seconds, "walk" to (r.exerciseType == ExerciseSessionRecord.EXERCISE_TYPE_WALKING))
                     }
                 },
@@ -88,10 +97,17 @@ class Health(private val activity: MainActivity) {
         }
     }
 
+    /** A page still fills in with the rest when Health Connect refuses one thing. The reason goes to the phone's own log, never the data. */
+    private suspend fun <T> orNull(ask: suspend () -> T): T? = try { ask() } catch (e: CancellationException) { throw e } catch (e: Exception) { null.also { Log.w("Deltoid", "Health Connect refused", e) } }
+
+    /** Time in bed without the time awake. */
+    private fun asleep(s: SleepSessionRecord) = s.stages.filter { it.stage in awake }.fold(Duration.between(s.startTime, s.endTime)) { left, x -> left - Duration.between(x.startTime, x.endTime) }
+
     fun close() = scope.cancel()
 
     companion object {
         const val ASK = 73
+        private val awake = setOf(SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED, SleepSessionRecord.STAGE_TYPE_OUT_OF_BED)
         private val kinds = setOf(ExerciseSessionRecord.EXERCISE_TYPE_RUNNING, ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL, ExerciseSessionRecord.EXERCISE_TYPE_WALKING)
     }
 }
