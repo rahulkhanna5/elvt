@@ -153,6 +153,9 @@ begin
     'active_this_week', (select count(*) from public.accounts where seen_at > now() - interval '7 days'),
     'want_a_trainer', (select count(*) from public.profiles where path = 'coach' and user_id is not null),
     'have_a_trainer', (select count(*) from public.profiles p where p.path = 'coach' and p.user_id is not null and exists (select 1 from public.links l where l.client = p.id and l.status = 'active')),
+    'here_to_learn', (select count(*) from public.profiles where path = 'learn' and role = 'athlete' and user_id is not null),
+    'messages_this_week', (select count(*) from public.messages where at > now() - interval '7 days'),
+    'sessions_ahead', (select count(*) from public.bookings where status = 'booked' and starts_at > now()),
     'reports_open', (select count(*) from public.reports where status = 'open'),
     'joined_by_month', (select coalesce(jsonb_object_agg(m, n), '{}') from (select to_char(joined_at, 'YYYY-MM') m, count(*) n from public.profiles where user_id is not null and joined_at > now() - interval '12 months' group by 1) x));
 end $$;

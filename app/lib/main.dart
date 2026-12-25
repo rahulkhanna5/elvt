@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app.dart';
+import 'store/server.dart';
 import 'store/store.dart';
 import 'ui/body.dart';
 import 'ui/kit.dart';
@@ -14,7 +15,7 @@ void main() async {
     yield LicenseEntryWithLineBreaks(['react-native-body-highlighter'], await rootBundle.loadString('assets/body/LICENSE-body-highlighter.txt'));
     yield LicenseEntryWithLineBreaks(['Archivo'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
-  final store = Store();
+  final store = Store(Supabase());
   await Future.wait([store.open(), BodyArt.load()]);
   runApp(DeltoidApp(store));
 }

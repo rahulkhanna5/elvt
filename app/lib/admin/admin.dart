@@ -28,7 +28,7 @@ class Overview extends StatelessWidget {
           const H('Are they connecting?'),
           Text(seeking.isEmpty ? 'Nobody is looking for a trainer yet.' : '$matched of ${seeking.length} athletes who want a trainer have one.', style: T.body), const SizedBox(height: 10), Bar(seeking.isEmpty ? 0 : matched / seeking.length, height: 16),
           const SizedBox(height: 16),
-          Wrap(spacing: 34, runSpacing: 14, children: [Stat('${s.messages.where((m) => m.at.isAfter(week)).length}', 'messages this week'), Stat('${s.bookings.where((b) => b.status == 'booked' && b.at.isAfter(now)).length}', 'sessions ahead'), Stat('${athletes.where((p) => p.path == 'learn').length}', 'here to learn')]),
+          Wrap(spacing: 34, runSpacing: 14, children: [Stat('${s.counts['messages_this_week'] ?? s.messages.where((m) => m.at.isAfter(week)).length}', 'messages this week'), Stat('${s.counts['sessions_ahead'] ?? s.bookings.where((b) => b.status == 'booked' && b.at.isAfter(now)).length}', 'sessions ahead'), Stat('${athletes.where((p) => p.path == 'learn').length}', 'here to learn')]),
         ]),
       ]),
       if (waiting.isNotEmpty) ...[const H('Requests with no answer'), for (final l in waiting) Row1('${s.people[l.client]?.name} to ${s.people[l.trainer]?.name}', line: 'Asked ${whenIn(l.since, now)}')],

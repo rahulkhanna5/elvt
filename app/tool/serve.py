@@ -1,11 +1,11 @@
-"""Serves build/web on this computer, sending unknown paths to index.html as a real host would. Usage: python3 serve.py 8787"""
+"""Serves build/web on this computer, sending unknown paths to index.html as a real host would. Usage: python3 serve.py 8787 [folder]"""
 import functools
 import http.server
 import pathlib
 import socketserver
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent / "build" / "web"
+ROOT = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else pathlib.Path(__file__).resolve().parent.parent / "build" / "web").resolve()
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

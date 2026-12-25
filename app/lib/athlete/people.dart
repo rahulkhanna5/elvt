@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -249,7 +249,7 @@ class _PostPageState extends State<PostPage> {
           Padding(padding: const EdgeInsets.only(left: 24, top: 16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Face(s.people[r.by]!.name, size: 34), const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text.rich(TextSpan(text: s.people[r.by]!.name, style: T.bold, children: [TextSpan(text: '  ${s.people[r.by]!.listed ? 'Trainer, ' : ''}${whenIn(r.at, s.now)}', style: T.small)])), Text(r.text, style: T.body)])),
-            SafetyMenu(r.by, r.text, 'Reply', p.id),
+            SafetyMenu(r.by, r.text, 'Reply', r.id),
           ])),
       ],
     );
@@ -312,15 +312,12 @@ class TrainerPage extends StatelessWidget {
       children: [
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [Face(p.name, size: 84), const SizedBox(width: 18), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Semantics(header: true, child: Text(p.name, style: T.h1)), Text([p.city, p.sport].where((x) => x.isNotEmpty).join(', '), style: T.small)]))]),
         const SizedBox(height: 18), Text(p.bio, style: type(20, weight: 520, line: 1.35)), const SizedBox(height: 18),
-        Wrap(spacing: 34, runSpacing: 14, children: [Stat('₹${p.price}', 'a month'), Stat('${p.years}', 'years coaching'), Stat('${s.clientsOf(id).length}', 'people now')]),
+        Wrap(spacing: 34, runSpacing: 14, children: [Stat('₹${p.price}', 'a month'), Stat('${p.years}', 'years coaching'), Stat('${s.real ? p.clients : s.clientsOf(id).length}', 'people now')]),
         const SizedBox(height: 18), Wrap(spacing: 8, runSpacing: 8, children: [for (final k in p.skills) Tag(k)]),
         if (p.proof.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 18), child: Row(children: [const Icon(Icons.verified_outlined), const SizedBox(width: 10), Expanded(child: Text(p.status == 'approved' ? '${p.proof}. Checked by an admin.' : p.proof, style: T.body))])),
         if (mine.isNotEmpty) ...[const H('Your sessions'), for (final b in mine) SessionRow(b)],
         if (link?.status == 'active') TextButton(onPressed: () async {
-          if (await sure(context, 'Stop working with ${p.first}?', 'They will no longer see your training and food.', 'Stop')) {
-            link!.status = 'ended';
-            s.changed();
-          }
+          if (await sure(context, 'Stop working with ${p.first}?', 'They will no longer see your training and food.', 'Stop')) s.endCoaching(link!);
         }, child: const Text('Stop coaching')),
         if (posts.isNotEmpty) ...[const H('Recent posts'), for (final x in posts) PostView(x)],
         if (athlete && link == null) Padding(padding: const EdgeInsets.only(top: 24), child: Text('If ${p.first} says yes, they can see your workouts, food, check-ins and personal bests. You can stop any time. Money is settled outside the app for now.', style: T.small)),
@@ -355,18 +352,12 @@ class SessionRow extends StatelessWidget {
     final time = timeText(b.at.hour, b.at.minute);
     return Row1(rule: !bare, bare ? other?.name ?? 'Someone who left' : '${when(b.at, s.now)}, $time', line: bare ? time : '${b.kind}, ${b.minutes} min${other == null ? '' : ' with ${other.first}'}${b.status == 'asked' && !trainer ? '. Waiting for a yes' : ''}', lead: Icon(b.kind == 'Video call' ? Icons.videocam_outlined : Icons.place_outlined),
         end: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (trainer && b.status == 'asked') TextButton(onPressed: () {
-            b.status = 'booked';
-            s.changed();
-          }, child: const Text('Accept')),
+          if (trainer && b.status == 'asked') TextButton(onPressed: () => s.setBooking(b, 'booked'), child: const Text('Accept')),
           if (b.status == 'booked' && b.link.isNotEmpty && !over) TextButton(onPressed: () async {
             if (!await launchUrl(Uri.parse(b.link), mode: LaunchMode.externalApplication) && context.mounted) say(context, 'That link did not open.');
           }, child: const Text('Join')),
           if (!over) IconButton(tooltip: 'Cancel this session', visualDensity: VisualDensity.compact, icon: const Icon(Icons.close_rounded, size: 20), onPressed: () async {
-            if (await sure(context, 'Cancel this session?', '${other?.first ?? 'They'} will see it is cancelled.', 'Cancel session')) {
-              b.status = 'cancelled';
-              s.changed();
-            }
+            if (await sure(context, 'Cancel this session?', '${other?.first ?? 'They'} will see it is cancelled.', 'Cancel session')) s.setBooking(b, 'cancelled');
           }),
         ]));
   }
@@ -389,6 +380,12 @@ class _BookerState extends State<_Booker> {
   bool weekly = false;
   final link = TextEditingController();
   late String kind = widget.s.linkBetween(widget.trainer, widget.client)?.kind == 'offline' ? 'In person' : 'Video call';
+  @override
+  void initState() {
+    super.initState();
+    widget.s.findBusy(widget.trainer).then((_) => mounted ? setState(() {}) : null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.s, trainer = s.myId == widget.trainer;
@@ -427,8 +424,8 @@ class Chats extends StatelessWidget {
       if (list.isEmpty) Empty(s.me!.isTrainer ? 'Messages from your clients show up here.' : 'Message a trainer to start.', label: s.me!.isTrainer ? null : 'Find a trainer', onTap: () => context.go('/people')),
       for (final id in list)
         () {
-          final last = s.chat(s.myId!, id).last, n = s.unreadFrom(id), p = s.people[id]!;
-          return Row1(p.name, line: last.photo.isNotEmpty && last.text.isEmpty ? 'Photo' : '${last.from == s.myId ? 'You: ' : ''}${last.text}', lead: Face(p.name), end: n > 0 ? Badge(backgroundColor: C.coral, textColor: C.wine, label: Text('$n', style: T.bold), largeSize: 24, padding: const EdgeInsets.symmetric(horizontal: 9)) : Text(when(last.at, s.now), style: T.small), onTap: () => context.push('/chats/$id'));
+          final last = s.chat(s.myId!, id).lastOrNull, n = s.unreadFrom(id), p = s.people[id]!;
+          return Row1(p.name, line: last == null ? 'Say hello' : last.photo.isNotEmpty && last.text.isEmpty ? 'Photo' : '${last.from == s.myId ? 'You: ' : ''}${last.text}', lead: Face(p.name), end: n > 0 ? Badge(backgroundColor: C.coral, textColor: C.wine, label: Text('$n', style: T.bold), largeSize: 24, padding: const EdgeInsets.symmetric(horizontal: 9)) : last == null ? null : Text(when(last.at, s.now), style: T.small), onTap: () => context.push('/chats/$id'));
         }(),
     ]);
   }
@@ -454,7 +451,11 @@ class _ChatPageState extends State<ChatPage> {
         if (mounted) say(context, 'That photo is too large. Try a smaller one.');
         return;
       }
-      s.send(widget.id, text.text.trim(), photo: base64Encode(bytes));
+      if (photoKind(bytes) == null) {
+        if (mounted) say(context, 'Only JPEG, PNG and WebP photos can be sent.');
+        return;
+      }
+      s.send(widget.id, text.text.trim(), photo: bytes);
       text.clear();
     } catch (_) {
       if (mounted) say(context, 'The photo could not be opened.');
@@ -516,17 +517,51 @@ class _ChatPageState extends State<ChatPage> {
     return Align(
       alignment: me ? Alignment.centerRight : Alignment.centerLeft,
       child: GestureDetector(
+        onTap: m.state == 'failed' ? () => _again(s, m) : null,
         onLongPress: me ? null : () => reportSheet(context, m.from, m.text, 'Message', m.id),
         child: Container(
           margin: const EdgeInsets.only(bottom: 10), constraints: const BoxConstraints(maxWidth: 420), padding: const EdgeInsets.fromLTRB(15, 10, 18, 9),
           decoration: BoxDecoration(color: me ? C.sky : C.blush, borderRadius: me ? const BorderRadius.horizontal(left: Radius.circular(24), right: Radius.circular(5)) : dee(24)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (m.photo.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: ClipRRect(borderRadius: dee(20), child: Image.memory(base64Decode(m.photo), gaplessPlayback: true, semanticLabel: 'Photo'))),
+            if (m.photo.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: ClipRRect(borderRadius: dee(20), child: ChatPhoto(m, key: ValueKey(m.photo)))),
             if (m.text.isNotEmpty) Text(m.text, style: T.body),
-            Text('${when(m.at, s.now) == 'Today' ? '' : '${when(m.at, s.now)}, '}${timeText(m.at.hour, m.at.minute)}${me && m.seen ? ', seen' : ''}', style: type(12.5, color: C.ink(.72))),
+            if (m.state.isNotEmpty) Text(m.state == 'going' ? 'Sending' : 'Not sent. Tap to try again', style: m.state == 'going' ? type(12.5, color: C.ink(.72)) : T.bold) else Text('${when(m.at, s.now) == 'Today' ? '' : '${when(m.at, s.now)}, '}${timeText(m.at.hour, m.at.minute)}${me && m.seen ? ', seen' : ''}', style: type(12.5, color: C.ink(.72))),
           ]),
         ),
       ),
     );
   }
+
+  void _again(Store s, Msg m) => sheet(context, 'This was not sent', (c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row1('Try again', lead: const Icon(Icons.refresh_rounded), onTap: () {
+          Navigator.pop(c);
+          s.sendAgain(m);
+        }),
+        Row1('Delete it', lead: const Icon(Icons.close_rounded), onTap: () {
+          Navigator.pop(c);
+          s.unsend(m);
+        }),
+      ]));
+}
+
+/// A photo in a chat. Real ones come from a private store that only the two people can open.
+class ChatPhoto extends StatefulWidget {
+  final Msg m;
+  const ChatPhoto(this.m, {super.key});
+  @override
+  State<ChatPhoto> createState() => _ChatPhotoState();
+}
+
+class _ChatPhotoState extends State<ChatPhoto> {
+  late Future<Uint8List> photo = context.readStore.photoOf(widget.m);
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+        future: photo,
+        builder: (_, x) => x.hasData
+            ? Image.memory(x.data!, gaplessPlayback: true, semanticLabel: 'Photo')
+            : Container(
+                width: 240, height: 180, color: C.white, alignment: Alignment.center,
+                child: x.hasError ? TextButton(onPressed: () => setState(() => photo = context.readStore.photoOf(widget.m)), child: const Text('Load the photo')) : Text('Loading', style: T.small),
+              ),
+      );
 }

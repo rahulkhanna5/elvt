@@ -213,8 +213,7 @@ class _ClientPageState extends State<ClientPage> {
         const SizedBox(height: 26),
         TextButton(onPressed: () async {
           if (await sure(context, 'Stop coaching ${p.first}?', 'You will no longer see their training or food.', 'Stop coaching')) {
-            link.status = 'ended';
-            s.changed();
+            s.endCoaching(link);
             if (mounted) context.go('/clients');
           }
         }, child: Text('Stop coaching ${p.first}')),

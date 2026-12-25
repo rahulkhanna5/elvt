@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Row;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../content/exercises.dart';
@@ -11,16 +11,24 @@ import '../content/foods.dart';
 import '../logic/moderation.dart';
 import '../logic/nutrition.dart';
 import '../logic/training.dart';
+import 'live.dart';
 import 'models.dart';
 import 'seed.dart';
+import 'server.dart';
 
 export 'models.dart';
 
-/// All app state. It lives on this device until the database is connected.
+/// All app state. Real accounts live on the server, with a copy here so the app opens at once and works offline.
+/// The sample people and the guest live on this device only.
 class Store extends ChangeNotifier {
+  /// With no server there are only the samples and the guest.
+  Store([Server? server]) {
+    if (server != null) _link = Live(this, server);
+  }
+
+  Live? _link;
   Map<String, Profile> people = {};
   Map<String, Journal> journals = {};
-  Map<String, Map> logins = {};
   List<Link> links = [];
   List<Msg> messages = [];
   List<Booking> bookings = [];
@@ -30,6 +38,18 @@ class Store extends ChangeNotifier {
   String? myId;
   bool guest = false;
 
+  /// True while a real account is signed in.
+  bool real = false;
+
+  /// Totals for the admin that no single person can see, such as messages sent.
+  Map<String, dynamic> counts = {};
+
+  /// Hours other people have taken, for a trainer you want to book.
+  final busy = <String, List<(DateTime, DateTime)>>{};
+
+  /// Shows a short message on screen. The app sets this.
+  void Function(String) tell = (_) {};
+
   /// The session being logged right now, kept if the app closes halfway.
   Map<String, List<SetEntry>> draft = {};
   String draftFor = '';
@@ -38,7 +58,7 @@ class Store extends ChangeNotifier {
   SharedPreferences? _box;
   Timer? _timer;
   int _seq = 0;
-  static const _key = 'deltoid.v1';
+  static const _samples = 'deltoid.v1', _account = 'deltoid.account.v1';
 
   DateTime get now => clock();
   Profile? get me => people[myId];
@@ -48,85 +68,179 @@ class Store extends ChangeNotifier {
   Journal journalOf(String id) => journals.putIfAbsent(id, Journal.new);
   String _id() => '${now.microsecondsSinceEpoch.toRadixString(36)}${(_seq++).toRadixString(36)}';
 
+  Live get _live => _link!;
+  bool get offline => real && _live.offline;
+
+  /// Changes made here that the server does not have yet.
+  bool get waiting => real && _live.waiting;
+
   Future<void> open() async {
     _box = await SharedPreferences.getInstance();
-    final raw = _box!.getString(_key);
-    var ok = false;
-    if (raw != null) {
-      try {
-        load(jsonDecode(raw));
-        ok = true;
-      } catch (e) {
-        debugPrint('Saved data could not be read, keeping a copy: $e');
-        await _box!.setString('$_key.broken', raw);
+    await _link?.server.wake();
+    final user = _link?.server.user;
+    if (user != null && _read(_account)) {
+      if (myId == user) {
+        real = true;
+        _live.start();
+        return notifyListeners();
       }
     }
-    if (!ok) seed(this);
+    if (user != null) {
+      // Signed in, but the copy on this device is gone. Fetch it, or start at the front door.
+      if (await _enterReal(fromSamples: false) == null) return;
+      await _live.server.logOut();
+    }
+    await _box!.remove(_account); // a copy nobody is logged in to
+    _openSamples();
     notifyListeners();
+  }
+
+  void _openSamples() {
+    if (!_read(_samples)) startOver();
+  }
+
+  bool _read(String key) {
+    final raw = _box?.getString(key);
+    if (raw == null) return false;
+    try {
+      final m = jsonDecode(raw);
+      load(m);
+      if (key == _account) _live.restore(m['live']);
+      return true;
+    } catch (e) {
+      debugPrint('Saved data could not be read, keeping a copy: $e');
+      unawaited(_box!.setString('$key.broken', raw));
+      return false;
+    }
   }
 
   void load(Map m) {
     people = {for (final x in m['people']) x['id']: Profile.from(x)};
     journals = {for (final e in (m['journals'] as Map).entries) e.key: Journal.from(e.value)};
-    logins = {...(m['logins'] as Map).cast<String, Map>()};
     links = [for (final x in m['links']) Link.from(x)];
     messages = [for (final x in m['messages']) Msg.from(x)];
     bookings = [for (final x in m['bookings']) Booking.from(x)];
     posts = [for (final x in m['posts']) Post.from(x)];
     reports = [for (final x in m['reports']) Report.from(x)];
     audit = [for (final x in m['audit']) Audit.from(x)];
+    counts = {...(m['counts'] as Map? ?? {}).cast<String, dynamic>()};
     myId = m['me'];
     guest = m['guest'];
     draftFor = m['draftFor'];
     draft = {for (final e in (m['draft'] as Map).entries) e.key: [for (final x in e.value) SetEntry.from(x)]};
   }
 
-  Map<String, dynamic> dump() => {'people': people.values.toList(), 'journals': journals, 'logins': logins, 'links': links, 'messages': messages, 'bookings': bookings, 'posts': posts, 'reports': reports, 'audit': audit, 'me': myId, 'guest': guest, 'draft': draft, 'draftFor': draftFor};
+  Map<String, dynamic> dump() => {'people': people.values.toList(), 'journals': journals, 'counts': counts, 'links': links, 'messages': messages, 'bookings': bookings, 'posts': posts, 'reports': reports, 'audit': audit, 'me': myId, 'guest': guest, 'draft': draft, 'draftFor': draftFor};
 
   /// Call after any change.
   void changed() {
     notifyListeners();
+    if (real) _live.changed();
     _timer?.cancel();
     if (_box != null) _timer = Timer(const Duration(milliseconds: 250), save);
   }
 
-  Future<void> save() async => _box?.setString(_key, jsonEncode(dump()));
+  /// Draws again without saving anything.
+  void refresh() => notifyListeners();
 
-  // ---- Accounts ----
-  static String _hash(String password, String salt) {
-    final mac = Hmac(sha256, utf8.encode(password));
-    var h = mac.convert(utf8.encode(salt)).bytes;
-    for (var i = 0; i < 4000; i++) {
-      h = mac.convert(h).bytes;
+  Future<void> save() async {
+    try {
+      await _box?.setString(real ? _account : _samples, jsonEncode({...dump(), if (real) 'live': _live.toJson()}));
+    } catch (e) {
+      debugPrint('This device is out of room for a copy: $e');
     }
-    return base64Encode(h);
   }
 
-  /// Returns an error in plain words, or null when it worked.
-  String? join({required String name, required String email, required String password, required bool adult, required String path}) {
+  /// The app came to the front, or a page with other people on it was opened.
+  void resume() => real ? _live.resume() : null;
+  void look({required bool others, required bool chat}) => real ? _live.look(others: others, chat: chat) : null;
+  Future<void> reload() async => real ? await _live.pull(Live.all) : null;
+
+  /// The app went to the back. Send what is left now.
+  void pause() => real ? unawaited(_live.push()) : null;
+
+  // ---- Accounts ----
+  /// Returns what is wrong in plain words, or null when it worked.
+  Future<String?> join({required String name, required String email, required String password, required bool adult, required String path}) async {
     final mail = email.trim().toLowerCase();
     if (name.trim().isEmpty) return 'Add your name.';
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(mail)) return 'That email does not look right.';
     if (password.length < 8) return 'Use at least 8 characters for the password.';
     if (!adult) return 'Accounts are for people aged 18 and over. You can still read the library as a guest.';
-    if (logins.containsKey(mail)) return 'That email already has an account. Log in instead.';
-    final id = _id(), salt = base64Encode(List.generate(16, (_) => Random.secure().nextInt(256)));
-    people[id] = Profile(id: id, name: name.trim(), role: path == 'trainer' ? 'trainer' : 'athlete', path: path, joined: now, seen: now, status: path == 'trainer' ? 'pending' : 'none');
-    logins[mail] = {'id': id, 'salt': salt, 'hash': _hash(password, salt)};
-    if (journals.containsKey('guest')) {
-      journals[id] = Journal(read: journals['guest']!.read, saved: journals['guest']!.saved);
-      journals.remove('guest');
+    if (_link == null) return const Offline().say;
+    try {
+      final next = await _live.server.signUp(name: name.trim(), email: mail, password: password, path: path);
+      return next ?? await _enterReal();
+    } on Refused catch (e) {
+      return e.say;
     }
-    _enter(id);
+  }
+
+  Future<String?> login(String email, String password) async {
+    if (email.trim().isEmpty || password.isEmpty) return 'Type your email and password.';
+    if (_link == null) return const Offline().say;
+    try {
+      await _live.server.logIn(email.trim().toLowerCase(), password);
+      return await _enterReal();
+    } on Refused catch (e) {
+      return e.say;
+    }
+  }
+
+  /// Swaps the samples for the signed-in person's own data.
+  Future<String?> _enterReal({bool fromSamples = true}) async {
+    final Row data;
+    final id = _live.server.user;
+    try {
+      data = await _live.server.load(Live.all);
+    } on Refused catch (e) {
+      return e.say;
+    }
+    if (id == null) return const Offline().say;
+    final guest = fromSamples && myId == null ? journals.remove('guest') : null;
+    if (fromSamples) await save();
+    _clear();
+    real = true;
+    _live.take(data, id, everyone: true);
+    if (guest != null) {
+      // What they read and saved before joining comes along.
+      mine.read.addAll(guest.read);
+      mine.saved.addAll(guest.saved);
+    }
+    _live.start();
+    changed();
     return null;
   }
 
-  String? login(String email, String password) {
-    final l = logins[email.trim().toLowerCase()];
-    if (l == null || _hash(password, l['salt']) != l['hash']) return 'Email or password is wrong.';
-    if (people[l['id']]!.suspended) return 'This account is suspended. Write to support to appeal.';
-    _enter(l['id']);
-    return null;
+  void _clear() {
+    people = {};
+    journals = {};
+    links = [];
+    messages = [];
+    bookings = [];
+    posts = [];
+    reports = [];
+    audit = [];
+    counts = {};
+    busy.clear();
+    draft = {};
+    draftFor = '';
+    myId = null;
+    guest = false;
+  }
+
+  /// The server ended this login, or the person logged out.
+  void loggedOut() {
+    if (!real) return;
+    _timer?.cancel();
+    _live.stop();
+    real = false;
+    unawaited(_box?.remove(_account));
+    _clear();
+    _openSamples();
+    myId = null;
+    guest = false;
+    changed();
   }
 
   void enterSample(String id) => _enter(id);
@@ -143,17 +257,36 @@ class Store extends ChangeNotifier {
     changed();
   }
 
-  void leave() {
+  Future<void> leave() async {
+    if (real) {
+      await _live.push();
+      final server = _live.server;
+      loggedOut();
+      return server.logOut();
+    }
     myId = null;
     guest = false;
     changed();
   }
 
-  void deleteMe() {
+  /// Erases everything about this person. False when it did not work.
+  Future<bool> deleteMe() async {
     final id = myId!;
+    if (real) {
+      final server = _live.server;
+      try {
+        await server.dropPhotos(id);
+        await server.run('delete_my_account');
+      } on Refused catch (e) {
+        tell(e.say);
+        return false;
+      }
+      loggedOut();
+      await server.logOut();
+      return true;
+    }
     people.remove(id);
     journals.remove(id);
-    logins.removeWhere((_, l) => l['id'] == id);
     links.removeWhere((l) => l.client == id || l.trainer == id);
     messages.removeWhere((m) => m.from == id || m.to == id);
     bookings.removeWhere((b) => b.client == id || b.trainer == id);
@@ -161,21 +294,29 @@ class Store extends ChangeNotifier {
     for (final p in posts) {
       p.replies.removeWhere((r) => r.by == id);
     }
-    leave();
+    await leave();
+    return true;
   }
 
+  /// Puts the sample people back to how they started.
   void startOver() {
-    people = {};
-    journals = {};
-    logins = {};
-    links = [];
-    messages = [];
-    bookings = [];
-    posts = [];
-    reports = [];
-    audit = [];
+    if (real) return;
+    _clear();
     seed(this);
-    leave();
+    changed();
+  }
+
+  /// Premium features on, either paid for or tried out. Real accounts keep the message limit until it is paid for.
+  bool get plus => signedIn && (me!.premium || mine.preview);
+  void tryPlus(bool on) {
+    real ? mine.preview = on : me!.premium = on;
+    changed();
+  }
+
+  void readWarning() {
+    mine.warning = '';
+    if (real) unawaited(_live.act((x) => x.run('dismiss_warning'), const ['me'], quiet: true));
+    changed();
   }
 
   void finishSetup() {
@@ -244,7 +385,7 @@ class Store extends ChangeNotifier {
 
   void _tellCoach(String text) {
     final l = coachLink;
-    if (l != null) messages.add(Msg(_id(), myId!, l.trainer, text, now));
+    if (l != null) send(l.trainer, text);
   }
 
   void addRun(double km, int seconds, String kind, [DateTime? at]) {
@@ -345,7 +486,9 @@ class Store extends ChangeNotifier {
 
   void askTrainer(String trainer, String kind, String note) {
     if (linkBetween(trainer, myId!) != null) return;
-    links.add(Link(trainer, myId!, kind, 'asked', now, note));
+    final l = Link(trainer, myId!, kind, 'asked', now, note);
+    links.add(l);
+    if (real) unawaited(_live.act((x) => x.run('ask_trainer', {'trainer': trainer, 'kind': kind, 'note': note}), const ['me', 'talk'], undo: () => links.remove(l)));
     changed();
   }
 
@@ -356,11 +499,26 @@ class Store extends ChangeNotifier {
       }
     }
     l.status = yes ? 'active' : 'ended';
+    if (real) unawaited(_live.act((x) => x.run('answer_client', {'link': int.parse(l.id), 'accept': yes}), const ['me', 'talk'], undo: () => l.status = 'asked'));
+    changed();
+  }
+
+  /// Either side can stop at any moment.
+  void endCoaching(Link l) {
+    l.status = 'ended';
+    if (real) unawaited(_live.act((x) => x.run('end_coaching', {'link': int.parse(l.id)}), const ['me', 'talk'], undo: () => l.status = 'active'));
     changed();
   }
 
   /// Someone the trainer already coaches in person, added by hand.
-  void addClient(String name, String goal) {
+  Future<void> addClient(String name, String goal) async {
+    if (real) {
+      String? id;
+      await _live.act((x) async => id = await x.run('add_offline_client', {'name': name, 'goal': goal}) as String, const ['me', 'talk']);
+      if (id == null || !people.containsKey(id)) return;
+      journalOf(id!).plan = buildPlan(days: 3, gear: 'Full gym', level: 'Beginner');
+      return changed();
+    }
     final id = _id();
     people[id] = Profile(id: id, name: name, goal: goal, joined: now, seen: now, ready: true);
     journals[id] = Journal(plan: buildPlan(days: 3, gear: 'Full gym', level: 'Beginner'), planBy: myId!);
@@ -394,6 +552,8 @@ class Store extends ChangeNotifier {
       final o = m.from == myId ? m.to : m.to == myId ? m.from : null;
       if (o != null && people.containsKey(o) && !mine.blocked.contains(o)) last[o] = m.at;
     }
+    final l = coachLink; // your trainer is always one tap away
+    if (l != null && people.containsKey(l.trainer)) last.putIfAbsent(l.trainer, () => l.since);
     return last.keys.toList()..sort((a, b) => last[b]!.compareTo(last[a]!));
   }
 
@@ -402,6 +562,7 @@ class Store extends ChangeNotifier {
     for (final m in messages.where((m) => m.from == other && m.to == myId && !m.seen)) {
       any = m.seen = true;
     }
+    if (any && real) unawaited(_live.act((x) => x.change('messages', {'sender': other, 'recipient': myId, 'seen_at': null}, {'seen_at': DateTime.now().toUtc().toIso8601String()}), const ['talk'], quiet: true));
     if (any) changed();
   }
 
@@ -413,19 +574,92 @@ class Store extends ChangeNotifier {
     return messages.where((x) => x.from == myId && x.to == other).length < 3;
   }
 
-  void send(String to, String text, {String photo = ''}) {
-    final msg = Msg(_id(), myId!, to, text, now, photo: photo);
+  void send(String to, String text, {Uint8List? photo}) {
+    if (real) return unawaited(_send(to, text, photo));
+    final msg = Msg(_id(), myId!, to, text, now, photo: photo == null ? '' : base64Encode(photo));
     messages.add(msg);
     _autoFlag(text, 'Message', msg.id);
     changed();
   }
 
-  void book(String trainer, String client, DateTime at, int minutes, String kind, {String link = ''}) {
-    bookings.add(Booking(_id(), trainer, client, at, minutes, kind, myId == trainer ? 'booked' : 'asked', link));
+  Future<void> _send(String to, String text, Uint8List? photo) async {
+    var path = '';
+    if (photo != null) {
+      final kind = photoKind(photo);
+      if (kind == null) return tell('Only JPEG, PNG and WebP photos can be sent.');
+      path = '$myId/$to/${newId()}.${kind.split('/').last}';
+      _live.keepPhoto(path, photo);
+    }
+    final msg = Msg(_id(), myId!, to, text, now, photo: path)..state = 'going';
+    messages.add(msg);
+    await _deliver(msg, photo);
+  }
+
+  Future<void> _deliver(Msg msg, Uint8List? photo) async {
+    changed();
+    final ok = await _live.act((x) async {
+      if (photo != null) await x.savePhoto(msg.photo, photo, photoKind(photo)!);
+      await x.add('messages', {'sender': msg.from, 'recipient': msg.to, 'text': msg.text, 'photo': msg.photo});
+      msg.state = '';
+    }, const ['talk'], undo: () => msg.state = 'failed');
+    if (!ok) changed();
+  }
+
+  /// Tries a message again that did not arrive.
+  Future<void> sendAgain(Msg m) async {
+    Uint8List? photo;
+    if (m.photo.isNotEmpty) {
+      try {
+        photo = await _live.photo(m.photo);
+      } catch (_) {
+        return tell('That photo is no longer here. Pick it again.');
+      }
+    }
+    final again = Msg(m.id, m.from, m.to, m.text, now, photo: photo == null ? '' : '$myId/${m.to}/${newId()}.${m.photo.split('.').last}')..state = 'going';
+    if (photo != null) _live.keepPhoto(again.photo, photo);
+    messages
+      ..remove(m)
+      ..add(again);
+    await _deliver(again, photo);
+  }
+
+  void unsend(Msg m) {
+    messages.remove(m);
     changed();
   }
 
-  bool slotFree(String trainer, DateTime at, int minutes) => !bookings.any((b) => b.trainer == trainer && (b.status == 'booked' || b.status == 'asked') && b.at.isBefore(at.add(Duration(minutes: minutes))) && at.isBefore(b.at.add(Duration(minutes: b.minutes))));
+  /// The picture in a message: kept in the message for samples, in a private store for real chats.
+  Future<Uint8List> photoOf(Msg m) => real ? _live.photo(m.photo) : Future.value(base64Decode(m.photo));
+
+  void book(String trainer, String client, DateTime at, int minutes, String kind, {String link = ''}) {
+    final b = Booking(_id(), trainer, client, at, minutes, kind, myId == trainer ? 'booked' : 'asked', link);
+    bookings.add(b);
+    if (real) {
+      unawaited(_live.act((x) => x.add('bookings', {'trainer': trainer, 'client': client, 'starts_at': at.toUtc().toIso8601String(), 'ends_at': at.add(Duration(minutes: minutes)).toUtc().toIso8601String(), 'kind': kind, 'status': b.status, 'link': link}), const ['talk'], undo: () => bookings.remove(b)));
+    }
+    changed();
+  }
+
+  /// Accepts or cancels a session.
+  void setBooking(Booking b, String status) {
+    final was = b.status;
+    b.status = status;
+    if (real) unawaited(_live.act((x) => x.change('bookings', {'id': int.parse(b.id)}, {'status': status}), const ['talk'], undo: () => b.status = was));
+    changed();
+  }
+
+  /// Asks which hours of this trainer are taken by others.
+  Future<void> findBusy(String trainer) async {
+    if (!real || trainer == myId) return;
+    try {
+      final rows = await _live.server.run('busy_times', {'trainer': trainer, 'from_at': now.toUtc().toIso8601String(), 'to_at': now.add(const Duration(days: 40)).toUtc().toIso8601String()}) as List;
+      busy[trainer] = [for (final r in rows) (DateTime.parse(r['starts_at']).toLocal(), DateTime.parse(r['ends_at']).toLocal())];
+    } on Refused {
+      // The server still refuses a taken hour when they book.
+    }
+  }
+
+  bool slotFree(String trainer, DateTime at, int minutes) => !bookings.any((b) => b.trainer == trainer && (b.status == 'booked' || b.status == 'asked') && b.at.isBefore(at.add(Duration(minutes: minutes))) && at.isBefore(b.at.add(Duration(minutes: b.minutes)))) && !(busy[trainer] ?? const []).any((b) => b.$1.isBefore(at.add(Duration(minutes: minutes))) && at.isBefore(b.$2));
 
   // ---- Community ----
   List<Post> get feed => posts.where((p) => !p.hidden && !(people[p.by]?.suspended ?? true) && !mine.blocked.contains(p.by)).toList()..sort((a, b) => b.at.compareTo(a.at));
@@ -433,13 +667,14 @@ class Store extends ChangeNotifier {
   void post(String text, bool question) {
     final p = Post(_id(), myId!, text, now, question: question);
     posts.add(p);
-    _autoFlag(text, 'Post', p.id);
+    real ? unawaited(_live.act((x) => x.add('posts', {'author': myId, 'text': text, 'question': question}), const ['feed'], undo: () => posts.remove(p))) : _autoFlag(text, 'Post', p.id);
     changed();
   }
 
   void reply(Post p, String text) {
-    p.replies.add(Reply(myId!, text, now));
-    _autoFlag(text, 'Reply', p.id);
+    final r = Reply(_id(), myId!, text, now), post = int.tryParse(p.id);
+    p.replies.add(r);
+    real && post != null ? unawaited(_live.act((x) => x.add('replies', {'post': post, 'author': myId, 'text': text}), const ['feed'], undo: () => p.replies.remove(r))) : _autoFlag(text, 'Reply', r.id);
     changed();
   }
 
@@ -449,6 +684,11 @@ class Store extends ChangeNotifier {
   }
 
   void report(String about, String reason, String text, String where, String ref) {
+    if (real) {
+      // The server looks up what was really written, so nobody can report made-up words.
+      final item = {'Post', 'Reply', 'Message'}.contains(where) ? int.tryParse(ref) : null;
+      return unawaited(_live.act((x) => item == null ? x.run('report_person', {'who': about, 'reason': reason}) : x.run('report_item', {'place': where, 'ref': item, 'reason': reason}), const ['admin']));
+    }
     reports.add(Report(_id(), myId!, about, reason, text, where, ref, now));
     changed();
   }
@@ -461,9 +701,17 @@ class Store extends ChangeNotifier {
     if (!isAdmin) return;
     final who = people[r.about];
     r.status = action;
+    if (real) {
+      unawaited(_live.act((x) => x.run('settle_report', {'report': int.parse(r.id), 'action': action}), const ['feed', 'admin'], undo: () => r.status = 'open'));
+      return changed();
+    }
     if (action == 'removed') {
       if (r.where == 'Post') posts.where((p) => p.id == r.ref).firstOrNull?.hidden = true;
-      if (r.where == 'Reply') posts.where((p) => p.id == r.ref).firstOrNull?.replies.removeWhere((x) => x.by == r.about && x.text == r.text);
+      if (r.where == 'Reply') {
+        for (final p in posts) {
+          p.replies.removeWhere((x) => x.id == r.ref);
+        }
+      }
       if (r.where == 'Message') messages.removeWhere((m) => m.id == r.ref);
     }
     if (action == 'suspended') who?.suspended = true;
@@ -475,17 +723,37 @@ class Store extends ChangeNotifier {
   void suspend(Profile p, bool yes) {
     if (!isAdmin || p.id == myId) return;
     p.suspended = yes;
+    if (real) {
+      unawaited(_live.act((x) => x.run('set_suspended', {'who': p.id, 'suspend': yes}), const ['admin'], undo: () => p.suspended = !yes));
+      return changed();
+    }
     _log('${yes ? 'Suspended' : 'Restored'} ${p.name}');
     changed();
   }
 
   void decide(Profile p, bool yes) {
     if (!isAdmin) return;
+    final was = p.status;
     p.status = yes ? 'approved' : 'declined';
+    if (real) {
+      unawaited(_live.act((x) => x.run('decide_trainer', {'who': p.id, 'approve': yes}), const ['admin'], undo: () => p.status = was));
+      return changed();
+    }
     _log('${yes ? 'Approved' : 'Declined'} trainer ${p.name}');
     changed();
   }
 }
+
+/// What a photo really is, read from its first bytes.
+String? photoKind(Uint8List b) => b.length < 12
+    ? null
+    : b[0] == 0xff && b[1] == 0xd8
+        ? 'image/jpeg'
+        : b[0] == 0x89 && b[1] == 0x50
+            ? 'image/png'
+            : b[0] == 0x52 && b[1] == 0x49 && b[8] == 0x57 && b[9] == 0x45
+                ? 'image/webp'
+                : null;
 
 const raceDistances = [('1 km', 1.0), ('1.6 km', 1.6), ('5K', 5.0), ('10K', 10.0), ('Half marathon', 21.1), ('Marathon', 42.2)];
 

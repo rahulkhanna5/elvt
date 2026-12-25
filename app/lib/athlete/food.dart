@@ -204,7 +204,7 @@ class _WeekPageState extends State<WeekPage> {
   int open = 0;
   @override
   Widget build(BuildContext context) {
-    final s = context.store, p = s.me!, n = p.premium ? 7 : 2, days = [for (var i = 0; i < n; i++) DateTime(s.now.year, s.now.month, s.now.day + i)], all = [for (final d in days) s.meals(p, d)];
+    final s = context.store, p = s.me!, n = s.plus ? 7 : 2, days = [for (var i = 0; i < n; i++) DateTime(s.now.year, s.now.month, s.now.day + i)], all = [for (final d in days) s.meals(p, d)];
     final need = <String, double>{};
     for (final i in all.expand((d) => d).expand((m) => m.items)) {
       need[i.food.id] = (need[i.food.id] ?? 0) + i.qty;
@@ -219,7 +219,7 @@ class _WeekPageState extends State<WeekPage> {
             if (open == i) Padding(padding: const EdgeInsets.only(top: 10, bottom: 14), child: Cols(min: 230, gap: 10, runGap: 10, [for (final m in all[i]) Panel(round: 34, pad: const EdgeInsets.fromLTRB(16, 13, 20, 13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(m.slot, style: T.bold), for (final x in m.items) Text('${x.food.name}, ${x.label}', style: T.small)]))])),
           ]);
         }(),
-      if (!p.premium) Padding(padding: const EdgeInsets.only(top: 18), child: Empty('Premium plans all seven days and one shopping list.', label: 'See Premium', onTap: () => context.push('/premium'))),
+      if (!s.plus) Padding(padding: const EdgeInsets.only(top: 18), child: Empty('Premium plans all seven days and one shopping list.', label: 'See Premium', onTap: () => context.push('/premium'))),
       const H('Shopping list'),
       Cols(min: 230, gap: 28, runGap: 0, [for (final e in list) Row1(foodById[e.key]!.name, line: Portion(foodById[e.key]!, e.value).label)]),
     ]);

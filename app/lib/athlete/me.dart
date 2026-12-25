@@ -13,7 +13,7 @@ class Me extends StatelessWidget {
     return Screen(title: p.name, line: switch (p.role) { 'admin' => 'Admin', 'trainer' => 'Trainer', _ => p.path == 'learn' ? 'Here to learn' : '${p.level}, ${p.sport.toLowerCase()}' }, wide: 820, action: Face(p.name, size: 56), children: [
       if (p.role != 'admin') Wrap(spacing: 34, runSpacing: 16, children: [Stat('${j.points}', 'points'), Stat('${j.streak(s.now)}', 'days in a row'), if (trains) Stat('${j.workouts.length}', 'sessions'), Stat('${j.read.length}', 'pages read')]),
       if (j.weights.length > 1) ...[const H('Body weight'), Trend(j.weights, label: (v) => '${v.toStringAsFixed(1)} kg')],
-      if (trains && p.premium) ...[const H('Last 7 days'), WeekReport(p)],
+      if (trains && s.plus) ...[const H('Last 7 days'), WeekReport(p)],
       const SizedBox(height: 18),
       if (p.isTrainer) Row1('Your trainer page', line: switch (p.status) { 'approved' => 'Athletes can find you', 'declined' => 'Not approved. Update your certificate and try again', _ => 'An admin is checking it' }, lead: const Icon(Icons.badge_outlined), onTap: () => context.push('/people/trainer/${p.id}')),
       if (p.role != 'admin') Row1('Edit your details', line: '${p.cm.round()} cm, ${p.kg.toStringAsFixed(1)} kg, ${p.diet.toLowerCase()}', lead: const Icon(Icons.edit_outlined), onTap: () => context.push('/me/edit')),
@@ -27,20 +27,23 @@ class Me extends StatelessWidget {
         s.changed();
         context.go('/learn');
       }),
-      if (p.role == 'athlete') Row1(p.premium ? 'Premium is on' : 'Premium', line: 'Weekly food plan, reports, open chat', lead: const Icon(Icons.star_outline_rounded), onTap: () => context.push('/premium')),
+      if (p.role == 'athlete') Row1(p.premium ? 'Premium is on' : s.plus ? 'Premium preview is on' : 'Premium', line: 'Weekly food plan, reports, open chat', lead: const Icon(Icons.star_outline_rounded), onTap: () => context.push('/premium')),
       if (p.isTrainer) Row1('Community', line: 'Answer questions, share what works', lead: const Icon(Icons.group_outlined), onTap: () => context.push('/people')),
       Row1('Feed limit', line: j.feedLimit == 0 ? 'No limit' : '${j.feedLimit} minutes a day', lead: const Icon(Icons.timer_outlined), onTap: () => limitSheet(context)),
       Row1('Community rules', lead: const Icon(Icons.shield_outlined), onTap: () => context.push('/rules')),
       if (j.saved.isNotEmpty) ...[const H('Saved'), for (final k in j.saved) Row1(lookUp(k).title, line: lookUp(k).line, onTap: () => context.push(lookUp(k).path))],
       const SizedBox(height: 22),
       Wrap(spacing: 8, children: [
-        TextButton(onPressed: () => s.leave(), child: const Text('Log out')),
+        TextButton(onPressed: () async {
+          // What could not be saved yet would be lost with the copy on this device.
+          if (!s.waiting || !s.offline || await sure(context, 'Log out now?', 'You are offline. What you logged since then is not saved yet and would be lost.', 'Log out anyway')) await s.leave();
+        }, child: const Text('Log out')),
         TextButton(onPressed: () => showLicensePage(context: context, applicationName: 'Deltoid'), child: const Text('Licences')),
         if (p.role != 'admin') TextButton(onPressed: () async {
-          if (await sure(context, 'Delete your account?', 'Your profile, logs, chats and posts are erased. This cannot be undone.', 'Delete everything')) s.deleteMe();
+          if (await sure(context, 'Delete your account?', 'Your profile, logs, chats and posts are erased. This cannot be undone.', 'Delete everything')) await s.deleteMe();
         }, child: const Text('Delete account')),
         if (p.sample) TextButton(onPressed: () async {
-          if (await sure(context, 'Reset the sample data?', 'Every account and log on this device goes back to the start.', 'Reset')) s.startOver();
+          if (await sure(context, 'Reset the sample data?', 'The sample people and their logs go back to the start.', 'Reset')) s.startOver();
         }, child: const Text('Reset sample data')),
       ]),
     ]);
@@ -57,7 +60,7 @@ class WeekReport extends StatelessWidget {
     final done = j.workouts.where((w) => w.at.isAfter(from)).length, checks = j.checks.where((c) => c.at.isAfter(from)).toList(), sleep = checks.isEmpty ? 0.0 : checks.fold(0.0, (a, c) => a + c.sleep) / checks.length;
     final (_, protein, days) = foodWeek(s, p);
     final want = s.targets(p, s.now).protein;
-    final tip = sleep > 0 && sleep < 7 ? 'Sleep is the easiest win. Aim for 30 minutes more.' : days > 0 && protein < want * .8 ? 'Protein is low. Add ${(want - protein).round()} g a day.' : done < j.plan.length ? '${j.plan.length - done} planned ${j.plan.length - done == 1 ? 'session' : 'sessions'} missed. Shorter ones still count.' : 'Everything on track. Keep it boring.';
+    final tip = sleep > 0 && sleep < 7 ? 'Sleep is the easiest win. Aim for 30 minutes more.' : days > 0 && protein < want * .8 ? 'Protein is low. Add ${(want - protein).round()} g a day.' : done < j.plan.length && p.joined.isAfter(from) ? 'Week one. Any session you finish is a good start.' : done < j.plan.length ? '${j.plan.length - done} planned ${j.plan.length - done == 1 ? 'session' : 'sessions'} missed. Shorter ones still count.' : 'Everything on track. Keep it boring.';
     return Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Wrap(spacing: 34, runSpacing: 16, children: [Stat('$done of ${j.plan.length}', 'sessions'), Stat(sleep == 0 ? '–' : sleep.toStringAsFixed(1), 'hours of sleep'), Stat(days == 0 ? '–' : '${protein.round()} g', 'protein a day, of $want'), Stat(checks.isEmpty ? '–' : '${checks.fold(0, (a, c) => a + c.ready) ~/ checks.length}', 'readiness')]),
       const SizedBox(height: 14), Text(tip, style: T.bold),
@@ -142,16 +145,15 @@ class Premium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.store, p = s.me!;
-    return Screen(back: true, title: 'Premium', line: '₹$price a month. Stop any time.', wide: 760, foot: Go(p.premium ? 'Turn the preview off' : 'Preview Premium, no payment', () {
-      p.premium = !p.premium;
-      s.changed();
-      say(context, p.premium ? 'Preview is on' : 'Preview is off');
+    return Screen(back: true, title: 'Premium', line: '₹$price a month. Stop any time.', wide: 760, foot: s.real && p.premium ? null : Go(s.plus ? 'Turn the preview off' : 'Preview Premium, no payment', () {
+      s.tryPlus(!s.plus);
+      say(context, s.plus ? 'Preview is on' : 'Preview is off');
     }, full: true), children: [
       Cols(min: 300, gap: 40, runGap: 0, const [
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [H('Free, always', top: 8), Points(['The whole Learn library', 'Workout, run and food logging', 'Today’s and tomorrow’s meals', '3 messages to each trainer', 'Rep counting and the wake-up alarm'])]),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [H('With Premium', top: 8), Points(['A full week of meals and a shopping list', 'Weekly report on training, sleep and protein', 'Open chat with trainers and nutritionists', 'No ads, ever'])]),
       ]),
-      const SizedBox(height: 20), Text('Payments are not connected yet, so nothing is charged. A trainer you hire sets their own price.', style: T.small),
+      const SizedBox(height: 20), Text('Payments are not connected yet, so nothing is charged. ${s.real ? 'The preview opens the food week and the report. Messages stay at 3 for each trainer until one coaches you. ' : ''}A trainer you hire sets their own price.', style: T.small),
     ]);
   }
 }

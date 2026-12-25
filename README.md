@@ -10,7 +10,9 @@ Three portals in one Flutter app: **athlete**, **trainer** and **admin**. Guests
 cd app && flutter pub get && flutter run -d chrome
 ```
 
-On the login page, pick a sample account: Aarav (athlete), Meera (trainer, 13 clients) or Admin. The people are made up.
+Create an account to use the real thing: it is saved in the Deltoid project on Supabase, and works on every device you log in on. With no connection you can keep logging, and it is saved later.
+
+To look around first, pick a sample account on the login page: Aarav (athlete), Meera (trainer, 13 clients) or Admin. Those people are made up and stay on your device.
 
 For the iPhone simulator, build and then open the app from Xcode or your editor:
 
@@ -32,27 +34,30 @@ cd app && FLUTTER_XCODE_EXCLUDED_SOURCE_FILE_NAMES="*.xcassets" flutter build io
 | `app/lib/logic` | The sums: plans, next weight, race times, calories, rep counting |
 | `app/lib/learn`, `athlete`, `trainer`, `admin` | The screens |
 | `app/lib/pose` | The camera: MediaPipe on the web, Apple Vision on iPhone |
-| `app/lib/store` | What people record. Kept on the device for now |
+| `app/lib/store` | What people record. `server.dart` talks to Supabase, `live.dart` keeps both sides the same, `rows.dart` maps one to the other |
 | `app/lib/ui/theme.dart` | The five colours and the type. No other file names a colour |
-| `supabase` | Database tables, access rules and their tests. See [its guide](supabase/README.md). Not applied anywhere yet |
+| `supabase` | Database tables, access rules and their tests. See [its guide](supabase/README.md) |
 | `brand` | The logo files |
 
 ## Check it
 
 ```bash
-cd app && sh tool/check.sh
-```
-
-```bash
 cd supabase/test && npm install && npm test
 ```
 
+```bash
+cd app && sh tool/check.sh
+```
+
+The second one signs up several people at once and has them train, chat, book and report each other. It uses a stand-in for Supabase on your own computer that runs the real tables and rules, so no real account is touched.
+
 ## Before real people use it
 
-- Connect the database. Until then accounts and chat stay on one device.
+- Turn email confirmation back on in Supabase, connect an email service, and add "forgot password". [How](supabase/README.md#before-launch)
+- Take the sample Admin off the login page.
 - Have a doctor, a dietitian and a qualified coach review the health content. Food values are approximate.
 - Add payments, and push notifications for the alarm when the app is closed.
-- Write a privacy policy and terms. The app handles health details.
+- Write a privacy policy and terms, and ask for consent at sign-up. The app stores health details.
 
 ## Credits
 

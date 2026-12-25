@@ -89,7 +89,18 @@ class Login extends StatefulWidget {
 class _LoginState extends State<Login> {
   final mail = TextEditingController(), pass = TextEditingController();
   String? wrong;
-  void _go() => setState(() => wrong = context.readStore.login(mail.text, pass.text));
+  bool busy = false;
+  Future<void> _go() async {
+    if (busy) return;
+    setState(() => busy = true);
+    final e = await context.readStore.login(mail.text, pass.text);
+    if (mounted) {
+      setState(() {
+        wrong = e;
+        busy = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Screen(back: true, title: 'Log in', wide: 460, children: [
@@ -99,7 +110,7 @@ class _LoginState extends State<Login> {
           TextField(controller: pass, decoration: InputDecoration(labelText: 'Password', errorText: wrong), obscureText: true, autofillHints: const [AutofillHints.password], onSubmitted: (_) => _go()),
         ])),
         const SizedBox(height: 18),
-        Go('Log in', _go, full: true),
+        Go(busy ? 'Logging in' : 'Log in', busy ? null : _go, full: true),
         const SizedBox(height: 6),
         TextButton(onPressed: () => context.push('/join'), child: const Text('Create an account')),
         const H('Try a sample account', top: 26),
@@ -120,12 +131,20 @@ class Join extends StatefulWidget {
 class _JoinState extends State<Join> {
   late String? path = widget.path;
   final name = TextEditingController(), mail = TextEditingController(), pass = TextEditingController();
-  bool adult = false;
+  bool adult = false, busy = false;
   String? wrong;
 
-  void _go() {
-    final e = path == null ? 'Choose what brings you here.' : context.readStore.join(name: name.text, email: mail.text, password: pass.text, adult: adult, path: path!);
-    if (mounted) setState(() => wrong = e);
+  Future<void> _go() async {
+    if (busy) return;
+    if (path == null) return setState(() => wrong = 'Choose what brings you here.');
+    setState(() => busy = true);
+    final e = await context.readStore.join(name: name.text, email: mail.text, password: pass.text, adult: adult, path: path!);
+    if (mounted) {
+      setState(() {
+        wrong = e;
+        busy = false;
+      });
+    }
   }
 
   @override
@@ -142,11 +161,9 @@ class _JoinState extends State<Join> {
         Text('Under 18? You can read everything in Learn as a guest.', style: T.small),
         if (wrong != null) Padding(padding: const EdgeInsets.only(top: 14), child: Semantics(liveRegion: true, child: Panel(color: C.sky, child: Text(wrong!, style: T.bold)))),
         const SizedBox(height: 18),
-        Go('Create account', _go, full: true),
+        Go(busy ? 'Creating your account' : 'Create account', busy ? null : _go, full: true),
         const SizedBox(height: 6),
         Wrap(children: [TextButton(onPressed: () => context.push('/rules'), child: const Text('Community rules')), TextButton(onPressed: () => context.push('/login'), child: const Text('I have an account'))]),
-        const SizedBox(height: 10),
-        Text('Your account lives on this device for now. It moves online when the database is connected.', style: T.small),
       ]);
 }
 

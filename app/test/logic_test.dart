@@ -211,21 +211,6 @@ void main() {
       expect(s.bestsOf('aarav').any((b) => b.name == '5K'), true);
     });
 
-    test('accounts: age, password, wrong login', () {
-      final s = fresh();
-      String? join({bool adult = true, String pw = 'longenough'}) => s.join(name: 'Test', email: 'T@x.co', password: pw, adult: adult, path: 'coach');
-      expect(join(adult: false), contains('18'));
-      expect(join(pw: 'short'), contains('8 characters'));
-      expect(join(), null);
-      expect(jsonEncode(s.logins).contains('longenough'), false);
-      expect(join(), contains('already'));
-      s.leave();
-      expect(s.login('t@x.co', 'nope nope'), isNotNull);
-      expect(s.login('t@x.co', 'longenough'), null);
-      s.deleteMe();
-      expect(s.login('t@x.co', 'longenough'), isNotNull);
-    });
-
     test('messages, limits and moderation', () {
       final s = fresh()..enterSample('a0');
       for (var i = 0; i < 3; i++) {

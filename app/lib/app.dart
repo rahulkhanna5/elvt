@@ -24,20 +24,55 @@ class DeltoidApp extends StatefulWidget {
 
 class _DeltoidAppState extends State<DeltoidApp> {
   late final router = buildRouter(widget.store, widget.at);
+  final _words = GlobalKey<ScaffoldMessengerState>();
+  late final AppLifecycleListener _life;
+  String _at = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final s = widget.store;
+    s.tell = (text) => _words.currentState?..clearSnackBars()..showSnackBar(SnackBar(content: Text(text)));
+    _life = AppLifecycleListener(onResume: s.resume, onHide: s.pause);
+    router.routerDelegate.addListener(_moved);
+  }
+
+  /// Pages that show other people fetch the latest when they open.
+  void _moved() {
+    final pages = router.routerDelegate.currentConfiguration;
+    if (pages.isEmpty) return;
+    final path = pages.last.matchedLocation; // the page on top, also when it was opened over a tab
+    if (path == _at) return;
+    _at = path;
+    widget.store.look(others: _in(path, ['/people', '/chats', '/clients', '/schedule', '/admin', '/today']), chat: _in(path, ['/chats']));
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    router.routerDelegate.removeListener(_moved);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => Scope(
         store: widget.store,
-        child: MaterialApp.router(title: 'Deltoid', debugShowCheckedModeBanner: false, theme: buildTheme(), routerConfig: router, builder: (c, child) => AlarmWatch(router: router, child: child!)),
+        child: MaterialApp.router(title: 'Deltoid', debugShowCheckedModeBanner: false, theme: buildTheme(), scaffoldMessengerKey: _words, routerConfig: router, builder: (c, child) => AlarmWatch(router: router, child: child!)),
       );
 }
 
 String homeOf(Profile p) => switch (p.role) { 'admin' => '/admin', 'trainer' => '/clients', _ => p.path == 'learn' ? '/learn' : '/today' };
 
-/// Who may open what. The database repeats these rules when it is connected.
+bool _in(String path, List<String> p) => p.any((x) => path == x || path.startsWith('$x/'));
+
+/// Pages that need no account.
+bool open(String path) => path == '/' || _in(path, ['/login', '/join', '/learn', '/tools', '/rules', '/fuel/recipe']);
+
+/// Who may open what. The database repeats these rules for real accounts.
 String? guard(Store s, String path) {
   final me = s.me;
-  bool at(List<String> p) => p.any((x) => path == x || path.startsWith('$x/'));
-  if (me == null) return path == '/' || at(['/login', '/join', '/learn', '/tools', '/rules', '/fuel/recipe']) ? null : '/join';
+  bool at(List<String> p) => _in(path, p);
+  if (me == null) return open(path) ? null : '/join';
   if (me.suspended) return path == '/stopped' ? null : '/stopped';
   if (!me.ready) return path == '/setup' ? null : '/setup';
   if (path == '/' || at(['/login', '/join', '/setup', '/stopped'])) return homeOf(me);
@@ -48,8 +83,9 @@ String? guard(Store s, String path) {
 }
 
 GoRouter buildRouter(Store store, [String? at]) {
-  GoRoute page(String path, Widget Function(GoRouterState) build) => GoRoute(path: path, builder: (_, s) => build(s));
-  GoRoute tab(String path, Widget child) => GoRoute(path: path, pageBuilder: (_, s) => NoTransitionPage(key: s.pageKey, child: child));
+  Widget mine(String path, Widget child) => open(path) ? child : _Mine(child);
+  GoRoute page(String path, Widget Function(GoRouterState) build) => GoRoute(path: path, builder: (_, s) => mine(path, build(s)));
+  GoRoute tab(String path, Widget child) => GoRoute(path: path, pageBuilder: (_, s) => NoTransitionPage(key: s.pageKey, child: mine(path, child)));
   String id(GoRouterState s) => s.pathParameters['id']!;
   return GoRouter(
     initialLocation: at ?? '/',
@@ -114,6 +150,14 @@ GoRouter buildRouter(Store store, [String? at]) {
   );
 }
 
+/// A page about the signed-in person. It goes blank at log out, while it is still sliding away.
+class _Mine extends StatelessWidget {
+  final Widget child;
+  const _Mine(this.child);
+  @override
+  Widget build(BuildContext context) => context.store.me == null ? const ColoredBox(color: C.white) : child;
+}
+
 typedef _Item = (String path, String name, IconData icon, List<String> also);
 
 List<_Item> _items(Store s) {
@@ -137,15 +181,13 @@ class Shell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.store, items = _items(s), warn = s.signedIn ? s.mine.warning : '';
-    final page = warn.isEmpty ? child : Column(children: [
-      ColoredBox(color: C.sky, child: SafeArea(bottom: false, child: Padding(padding: const EdgeInsets.fromLTRB(20, 10, 10, 10), child: Row(children: [
+    final page = warn.isEmpty && !s.offline ? child : Column(children: [
+      if (s.offline) ColoredBox(color: C.blush, child: SafeArea(bottom: false, child: SizedBox(width: double.infinity, child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 8), child: Text('No connection. What you log is kept here and saved later.', style: T.small))))),
+      if (warn.isNotEmpty) ColoredBox(color: C.sky, child: SafeArea(bottom: false, child: Padding(padding: const EdgeInsets.fromLTRB(20, 10, 10, 10), child: Row(children: [
         Expanded(child: Text(warn, style: T.bold)), TextButton(onPressed: () => context.push('/rules'), child: const Text('Rules')),
-        TextButton(onPressed: () {
-          s.mine.warning = '';
-          s.changed();
-        }, child: const Text('Got it')),
+        TextButton(onPressed: s.readWarning, child: const Text('Got it')),
       ])))),
-      Expanded(child: child),
+      Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child)),
     ]);
     int score(_Item i) => [i.$1, ...i.$4].where((p) => path == p || path.startsWith('$p/')).fold(0, (a, p) => p.length > a ? p.length : a);
     final now = items.indexed.fold((-1, 0), (a, i) => score(i.$2) > a.$2 ? (i.$1, score(i.$2)) : a).$1;

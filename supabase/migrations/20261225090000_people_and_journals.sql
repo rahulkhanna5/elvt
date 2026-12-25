@@ -121,6 +121,18 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
+-- Everyone the signed-in trainer coaches right now. The access rules read it once for each query.
+create function private.clients() returns setof uuid
+language sql stable security definer set search_path = '' as $$
+  select l.client from public.links l where l.trainer = (select auth.uid()) and l.status = 'active' and (select private.is_active());
+$$;
+
+-- How many people a trainer coaches, shown on their page without saying who.
+create function private.coaching_count(who uuid) returns bigint
+language sql stable security definer set search_path = '' as $$
+  select count(*) from public.links l where l.trainer = who and l.status = 'active';
+$$;
+
 -- True while the signed-in trainer actively coaches this person.
 create function private.coaches(who uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -134,24 +146,27 @@ $$;
 create table public.plans (
   person uuid primary key references public.profiles (id) on delete cascade,
   days jsonb not null default '[]' check (jsonb_typeof(days) = 'array' and pg_column_size(days) < 65536),
-  set_by uuid references public.profiles (id) on delete set null,
+  set_by uuid references public.profiles (id) on delete set null, -- filled in by the server
   coach_note text not null default '' check (char_length(coach_note) <= 1000),
+  lean numeric(4, 3) not null default 0 check (lean between -0.1 and 0.1), -- nudge on daily calories
+  menu jsonb not null default '{}' check (jsonb_typeof(menu) = 'object' and pg_column_size(menu) < 32768), -- today's meals, as shown to the person
   updated_at timestamptz not null default now()
 );
 create index plans_set_by_idx on public.plans (set_by);
 
+-- The phone makes these ids, so an entry sent twice on a bad connection is still saved once.
 create table public.workouts (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   person uuid not null references public.profiles (id) on delete cascade,
   at timestamptz not null default now(),
   title text not null check (char_length(title) <= 80),
-  sets jsonb not null check (jsonb_typeof(sets) = 'object' and pg_column_size(sets) < 65536),
+  sets jsonb not null check (jsonb_typeof(sets) = 'array' and pg_column_size(sets) < 65536),
   felt text not null default '' check (char_length(felt) <= 40)
 );
 create index workouts_person_at_idx on public.workouts (person, at desc);
 
 create table public.runs (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   person uuid not null references public.profiles (id) on delete cascade,
   at timestamptz not null default now(),
   km numeric(6, 2) not null check (km > 0 and km <= 500),
@@ -161,7 +176,7 @@ create table public.runs (
 create index runs_person_at_idx on public.runs (person, at desc);
 
 create table public.food_log (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   person uuid not null references public.profiles (id) on delete cascade,
   at timestamptz not null default now(),
   food text not null check (char_length(food) <= 60),
@@ -174,6 +189,7 @@ create index food_log_person_at_idx on public.food_log (person, at desc);
 create table public.check_ins (
   person uuid not null references public.profiles (id) on delete cascade,
   day date not null,
+  at timestamptz not null default now(),
   sleep numeric(3, 1) not null check (sleep between 0 and 24),
   sore smallint not null check (sore between 1 and 5),
   energy smallint not null check (energy between 1 and 5),
@@ -182,16 +198,38 @@ create table public.check_ins (
   primary key (person, day)
 );
 
+-- One weight a day. The latest one is also the weight used for calories.
 create table public.weights (
-  id bigint generated always as identity primary key,
   person uuid not null references public.profiles (id) on delete cascade,
+  day date not null,
   at timestamptz not null default now(),
-  kg numeric(5, 1) not null check (kg between 25 and 350)
+  kg numeric(5, 1) not null check (kg between 25 and 350),
+  primary key (person, day)
 );
-create index weights_person_at_idx on public.weights (person, at desc);
+
+create function private.on_weight() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.weights w where w.person = new.person and w.day > new.day) then
+    update public.person_details set kg = new.kg where person = new.person and kg is distinct from new.kg;
+  end if;
+  return null;
+end $$;
+create trigger weights_latest after insert or update on public.weights for each row execute function private.on_weight();
+
+-- Remembers who last changed the training days, so nobody can sign a plan as someone else.
+create function private.on_plan() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.days is distinct from old.days and auth.uid() is not null then new.set_by := auth.uid(); end if;
+  if auth.uid() is not null and auth.uid() <> new.person then new.menu := old.menu; end if; -- today's meals are the person's own
+  new.updated_at := now();
+  return new;
+end $$;
+create trigger plans_signed before update on public.plans for each row execute function private.on_plan();
 
 create table public.bests (
-  id bigint generated always as identity primary key,
+  id uuid primary key default gen_random_uuid(),
   person uuid not null references public.profiles (id) on delete cascade,
   name text not null check (char_length(name) <= 80),
   value numeric not null check (value > 0),
@@ -236,11 +274,11 @@ begin
 end $$;
 create trigger deltoid_sign_up after insert on auth.users for each row execute function private.on_sign_up();
 
--- An admin checked one certificate. A different one has to be checked again.
+-- An admin checked one certificate. A different one has to be checked again, and so does a declined page once it is edited.
 create function private.on_proof_change() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if new.proof is distinct from old.proof and new.status = old.status then
+  if new.status = old.status and (new.proof is distinct from old.proof or (old.status = 'declined' and new is distinct from old)) then
     new.status := 'pending';
     new.applied_at := now();
   end if;
@@ -338,7 +376,7 @@ create policy "read your own standing, admins read all" on public.accounts for s
   using (person = (select auth.uid()) or (select private.is_admin()));
 
 create policy "read your own or your client's details" on public.person_details for select to authenticated
-  using (person = (select auth.uid()) or (select private.coaches(person)));
+  using (person = (select auth.uid()) or person in (select private.clients()));
 create policy "change your own details" on public.person_details for update to authenticated
   using (person = (select auth.uid())) with check (person = (select auth.uid()));
 
@@ -365,17 +403,27 @@ do $$
 declare
   t text;
 begin
-  foreach t in array array['plans', 'workouts', 'runs', 'food_log', 'check_ins', 'weights', 'bests', 'goals'] loop
+  foreach t in array array['workouts', 'runs', 'food_log', 'check_ins', 'weights', 'bests', 'goals'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('grant select, insert, update, delete on public.%I to authenticated', t);
-    execute format('create policy "read your own or your client''s" on public.%I for select to authenticated using (person = (select auth.uid()) or (select private.coaches(person)))', t);
+    execute format('create policy "read your own or your client''s" on public.%I for select to authenticated using (person = (select auth.uid()) or person in (select private.clients()))', t);
     execute format('create policy "add your own" on public.%I for insert to authenticated with check (person = (select auth.uid()) and (select private.is_active()))', t);
     execute format('create policy "change your own" on public.%I for update to authenticated using (person = (select auth.uid())) with check (person = (select auth.uid()))', t);
     execute format('create policy "delete your own" on public.%I for delete to authenticated using (person = (select auth.uid()))', t);
   end loop;
 end $$;
-create policy "trainer writes the plan" on public.plans for update to authenticated
-  using ((select private.coaches(person))) with check ((select private.coaches(person)) and set_by = (select auth.uid()));
+create policy "trainer corrects a weight" on public.weights for update to authenticated
+  using ((select private.coaches(person))) with check ((select private.coaches(person)));
+
+-- Everyone has one plan row from the start, so it is only ever changed.
+alter table public.plans enable row level security;
+grant select, update (days, coach_note, lean, menu) on public.plans to authenticated;
+create policy "read your own or your client's plan" on public.plans for select to authenticated
+  using (person = (select auth.uid()) or person in (select private.clients()));
+create policy "change your own plan" on public.plans for update to authenticated
+  using (person = (select auth.uid())) with check (person = (select auth.uid()));
+create policy "trainer changes a client's plan" on public.plans for update to authenticated
+  using ((select private.coaches(person))) with check ((select private.coaches(person)));
 create policy "trainer logs a session" on public.workouts for insert to authenticated with check ((select private.coaches(person)));
 create policy "trainer logs a weight" on public.weights for insert to authenticated with check ((select private.coaches(person)));
 
@@ -384,8 +432,12 @@ revoke execute on function private.is_active(),
   private.is_admin(),
   private.is_approved_trainer(uuid),
   private.coaches(uuid),
+  private.clients(),
+  private.coaching_count(uuid),
   private.on_sign_up(),
   private.on_proof_change(),
+  private.on_weight(),
+  private.on_plan(),
   public.confirm_adult(),
   public.touch_seen(),
   public.delete_my_account(),
@@ -395,5 +447,5 @@ revoke execute on function private.is_active(),
   public.add_offline_client(text, text),
   public.remove_offline_client(uuid)
   from public, anon, authenticated;
-grant execute on function private.is_active(), private.is_admin(), private.is_approved_trainer(uuid), private.coaches(uuid) to authenticated;
+grant execute on function private.is_active(), private.is_admin(), private.is_approved_trainer(uuid), private.coaches(uuid), private.clients(), private.coaching_count(uuid) to authenticated;
 grant execute on function public.confirm_adult(), public.touch_seen(), public.delete_my_account(), public.ask_trainer(uuid, text, text), public.answer_client(bigint, boolean), public.end_coaching(bigint), public.add_offline_client(text, text), public.remove_offline_client(uuid) to authenticated;

@@ -217,11 +217,11 @@ revoke execute on function private.blocked_between(uuid),
 grant execute on function private.blocked_between(uuid), private.is_suspended(uuid), private.can_message(uuid), private.can_see(uuid) to authenticated;
 grant execute on function public.busy_times(uuid, timestamptz, timestamptz) to authenticated;
 
--- New messages and session changes reach the other phone at once.
+-- New messages, coaching requests and session changes reach the other phone at once.
 do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
-    alter publication supabase_realtime add table public.messages, public.bookings;
+    alter publication supabase_realtime add table public.messages, public.bookings, public.links;
   end if;
 end $$;
 

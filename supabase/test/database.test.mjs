@@ -2,28 +2,10 @@
 // Run: npm install && npm test
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { PGlite } from '@electric-sql/pglite';
-import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
+import { database } from './setup.mjs';
 
-const db = await PGlite.create({ extensions: { btree_gist } });
+const db = await database();
 const id = {};
-
-// What Supabase provides before our migrations run, including its open default grants.
-const supabase = `
-  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
-  create schema auth; create schema storage; create schema extensions;
-  grant usage on schema public, auth, storage, extensions to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-  create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, raw_user_meta_data jsonb default '{}');
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
-  alter table storage.objects enable row level security;
-  grant select, insert, delete on storage.objects to authenticated, anon;
-  create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
-  create publication supabase_realtime;`;
 
 /** Runs SQL the way the app would, signed in as this person. */
 async function as(who, sql, params = []) {
@@ -51,8 +33,6 @@ const start = Date.now(); // fixed, or back-to-back sessions overlap by a few mi
 const soon = (h) => new Date(start + h * 3600e3).toISOString();
 
 before(async () => {
-  await db.exec(supabase);
-  for (const f of readdirSync('../migrations').sort()) await db.exec(readFileSync(`../migrations/${f}`, 'utf8'));
   await signUp('admin', 'learn');
   await db.query(`update public.profiles set role = 'admin' where id = $1`, [id.admin]);
   await signUp('meera', 'trainer');
@@ -109,7 +89,7 @@ test('a trainer is hidden until an admin approves, and again after changing the 
 
 test('journals are private until coaching starts, and private again when it ends', async () => {
   await as('aarav', `update public.person_details set kg = 71, conditions = '{Diabetes}', age = 27 where person = '${id.aarav}'`);
-  await as('aarav', `insert into public.workouts (person, title, sets) values ('${id.aarav}', 'Full body A', '{"squat": [[60, 8]]}')`);
+  await as('aarav', `insert into public.workouts (person, title, sets) values ('${id.aarav}', 'Full body A', '[{"e": "squat", "s": [{"k": 60, "r": 8}]}]')`);
   const seen = async (who) => (await as(who, `select * from public.workouts where person = '${id.aarav}'`)).length + (await as(who, `select * from public.person_details where person = '${id.aarav}'`)).length;
   assert.equal(await seen('meera'), 0);
   await as('aarav', `select public.ask_trainer('${id.meera}', 'offline', 'Hello')`);
@@ -123,12 +103,23 @@ test('journals are private until coaching starts, and private again when it ends
   assert.equal(await seen('neha'), 0);
   assert.equal(await seen('rohit'), 0);
 
-  await as('meera', `update public.plans set days = '[{"title": "Legs"}]', set_by = '${id.meera}' where person = '${id.aarav}'`);
-  assert.equal((await as('aarav', `select days from public.plans`))[0].days[0].title, 'Legs');
-  await as('meera', `insert into public.workouts (person, title, sets) values ('${id.aarav}', 'Together', '{}')`);
+  await as('meera', `update public.plans set days = '[{"title": "Legs"}]', coach_note = 'Slow down', lean = -0.02 where person = '${id.aarav}'`);
+  const [plan] = await as('aarav', `select days, set_by, lean from public.plans`);
+  assert.equal(plan.days[0].title, 'Legs');
+  assert.equal(plan.set_by, id.meera, 'the server signs the plan');
+  await denied(as('aarav', `update public.plans set set_by = '${id.rohit}'`), 'nobody signs a plan as someone else');
+  await denied(as('aarav', `delete from public.plans`));
+  await nothing(as('rohit', `update public.plans set coach_note = 'x' where person = '${id.aarav}'`));
+  const weigh = (who, day, kg) => as(who, `insert into public.weights (person, day, kg) values ('${id.aarav}', $1, $2) on conflict (person, day) do update set kg = excluded.kg`, [day, kg]);
+  await weigh('aarav', '2026-12-20', 70.5);
+  await weigh('meera', '2026-12-20', 70.2);
+  await weigh('aarav', '2026-12-01', 75);
+  await denied(weigh('neha', '2026-12-21', 40));
+  assert.equal(Number((await as('aarav', `select kg from public.person_details`))[0].kg), 70.2, 'the latest day counts, not the last one typed');
+  await as('meera', `insert into public.workouts (person, title, sets) values ('${id.aarav}', 'Together', '[]')`);
   await nothing(as('meera', `update public.person_details set kg = 50 where person = '${id.aarav}'`));
   await nothing(as('meera', `delete from public.workouts where person = '${id.aarav}'`));
-  await denied(as('rohit', `insert into public.workouts (person, title, sets) values ('${id.aarav}', 'Fake', '{}')`));
+  await denied(as('rohit', `insert into public.workouts (person, title, sets) values ('${id.aarav}', 'Fake', '[]')`));
   await denied(as('neha', `insert into public.runs (person, km, seconds, kind) values ('${id.aarav}', 5, 1500, 'Easy')`));
 
   await as('meera', `insert into public.client_notes values ('${id.meera}', '${id.aarav}', 'Watch the left knee')`);
@@ -152,7 +143,8 @@ test('a client has one trainer: a second yes ends the first', async () => {
 
 test('an in-person client without an account belongs to that trainer only', async () => {
   const [{ add_offline_client: made }] = await as('meera', `select public.add_offline_client('Ramesh', 'Lose fat')`);
-  await as('meera', `insert into public.weights (person, kg) values ('${made}', 82)`);
+  await as('meera', `insert into public.weights (person, day, kg) values ('${made}', current_date, 82)`);
+  assert.equal(Number((await as('meera', `select kg from public.person_details where person = '${made}'`))[0].kg), 82);
   assert.equal((await as('meera', `select name from public.profiles where id = '${made}'`)).length, 1);
   assert.equal((await as('rohit', `select name from public.profiles where id = '${made}'`)).length, 0);
   await denied(as('aarav', `select public.add_offline_client('Nope')`));
@@ -273,6 +265,31 @@ test('admin numbers add up, and hold counts only', async () => {
   assert.equal(o.trainers, 2);
   assert.equal(o.coaching_pairs, 2);
   assert.equal(o.have_a_trainer, 2);
+});
+
+test('one load brings back what each person may see, and nothing else', async () => {
+  const load = async (who) => (await as(who, `select public.load() l`))[0].l;
+  const names = (l) => l.people.map((p) => p.name).sort();
+  const a = await load('aarav'), m = await load('meera'), n = await load('neha'), boss = await load('admin'), t = await load('teen');
+  assert.deepEqual(a.details.map((d) => d.person), [id.aarav]);
+  assert.equal(a.workouts.length, 2);
+  assert.ok(names(a).includes('meera') && !names(a).includes('neha'));
+  assert.ok(a.reports === undefined && a.overview === undefined && a.all_links === undefined);
+  assert.deepEqual(a.client_notes, [], 'notes about them stay hidden');
+  assert.deepEqual(a.people.find((p) => p.name === 'meera').account, null, 'no account standing of others');
+  assert.equal(a.people.find((p) => p.name === 'meera').clients, 1);
+  assert.deepEqual(m.details.map((d) => d.person).sort(), [id.aarav, id.meera].sort(), 'a trainer gets their active clients');
+  assert.equal(m.client_notes[0].text, 'Watch the left knee');
+  assert.ok(m.messages.length > 0 && m.messages.every((x) => [x.sender, x.recipient].includes(id.meera)));
+  assert.equal(n.workouts.length, 0);
+  assert.ok(boss.reports.length >= 2 && boss.admin_log.length >= 5);
+  assert.deepEqual(boss.details.map((d) => d.person), [id.admin], 'no health data for admins');
+  assert.equal(boss.messages.length, 0);
+  assert.ok(boss.overview.messages_this_week > 0);
+  assert.equal(names(boss).length, 8);
+  assert.ok(names(t).includes('teen'));
+  assert.ok(Object.keys((await as('aarav', `select public.load('{talk}') l`))[0].l).includes('links'));
+  await denied(as(null, `select public.load()`));
 });
 
 test('deleting an account removes everything about that person', async () => {

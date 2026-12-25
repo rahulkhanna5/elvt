@@ -6,6 +6,7 @@ import 'package:deltoid/store/store.dart';
 import 'package:deltoid/ui/kit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
+import 'pretend.dart';
 
 void main() {
   ready();
@@ -42,13 +43,16 @@ void main() {
   });
 
   testWidgets('join, set up and land on Today with a plan', (t) async {
-    final s = await fresh();
+    final cloud = Pretend(), s = Store(cloud)
+      ..clock = (await fresh()).clock
+      ..startOver();
     await show(t, s, '/join?as=coach');
     await t.enterText(find.byType(TextField).at(0), 'Test Person');
     await t.enterText(find.byType(TextField).at(1), 'test@example.com');
     await t.enterText(find.byType(TextField).at(2), 'long enough');
     await press(t, find.text('Create account'));
     expect(s.signedIn, false, reason: 'the age box is not ticked');
+    expect(find.textContaining('18 and over'), findsWidgets);
     await press(t, find.byType(Checkbox));
     await press(t, find.text('Create account'));
     for (var i = 0; i < 3; i++) {
@@ -60,6 +64,10 @@ void main() {
     expect(s.me!.ready, true);
     expect(s.mine.plan.length, 3);
     expect(GoRouter.of(t.element(find.byType(Scaffold).first)).state.uri.path, '/today');
+    expect(cloud.saved, containsAll(['person_details', 'plans']));
+    await t.runAsync(s.leave);
+    await settle(t);
+    expect(s.real, false);
   });
 
   testWidgets('logging a session compares with last time and saves', (t) async {

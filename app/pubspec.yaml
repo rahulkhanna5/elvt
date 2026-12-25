@@ -8,7 +8,6 @@ environment:
 
 dependencies:
   audioplayers: ^6.8.1
-  crypto: ^3.0.8
   cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
@@ -21,6 +20,8 @@ dependencies:
   # Newer versions need Xcode 16.3 or later. Drop this line after updating Xcode.
   shared_preferences_foundation: 2.5.7
   shared_preferences: ^2.5.6
+  # Pinned. Version 3 changes how lists are sorted, so read its migration guide before moving.
+  supabase: 2.16.7
   url_launcher: ^6.3.3
   web: ^1.1.2
 

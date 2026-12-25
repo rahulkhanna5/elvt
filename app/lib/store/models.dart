@@ -1,9 +1,22 @@
+import 'dart:math';
+
 import '../logic/training.dart';
 
 String dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 DateTime _d(Object? v) => DateTime.fromMillisecondsSinceEpoch(v as int);
 int _m(DateTime d) => d.millisecondsSinceEpoch;
 double _n(Object? v, [double or = 0]) => v == null ? or : (v as num).toDouble();
+
+final _dice = Random.secure();
+
+/// An id made on this device, so the same entry sent twice is still saved once.
+String newId() {
+  final b = [for (var i = 0; i < 16; i++) _dice.nextInt(256)];
+  b[6] = b[6] & 15 | 64;
+  b[8] = b[8] & 63 | 128;
+  final h = [for (final x in b) x.toRadixString(16).padLeft(2, '0')].join();
+  return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+}
 
 /// Everyone in the app: athletes, learners, trainers and admins.
 class Profile {
@@ -17,13 +30,13 @@ class Profile {
   // Trainers only
   List<String> skills;
   String proof, status; // status: none, pending, approved, declined
-  int price, years;
+  int price, years, clients; // clients: how many people they coach, as the server counts it
   bool online, offline;
 
   Profile({required this.id, required this.name, this.role = 'athlete', this.path = 'coach', this.level = 'Beginner', this.sport = 'General gym training', this.sex = 'Male', this.goal = 'Get fitter',
       this.diet = 'Vegetarian', this.region = 'North', this.mode = 'None', this.gear = 'Full gym', this.focus = '', this.city = '', this.bio = '', this.age = 25, this.budget = 2, this.days = 3, this.minutes = 60,
       this.cm = 170, this.kg = 68, Set<String>? conditions, DateTime? joined, DateTime? seen, this.ready = false, this.premium = false, this.suspended = false, this.sample = false,
-      this.skills = const [], this.proof = '', this.status = 'none', this.price = 0, this.years = 0, this.online = true, this.offline = false})
+      this.skills = const [], this.proof = '', this.status = 'none', this.price = 0, this.years = 0, this.clients = 0, this.online = true, this.offline = false})
       : conditions = conditions ?? {}, joined = joined ?? DateTime.now(), seen = seen ?? DateTime.now();
 
   bool has(String c) => conditions.contains(c);
@@ -34,11 +47,11 @@ class Profile {
 
   Map<String, dynamic> toJson() => {'id': id, 'name': name, 'role': role, 'path': path, 'level': level, 'sport': sport, 'sex': sex, 'goal': goal, 'diet': diet, 'region': region, 'mode': mode, 'gear': gear, 'focus': focus,
         'city': city, 'bio': bio, 'age': age, 'budget': budget, 'days': days, 'minutes': minutes, 'cm': cm, 'kg': kg, 'cond': conditions.toList(), 'joined': _m(joined), 'seen': _m(seen), 'ready': ready, 'premium': premium,
-        'suspended': suspended, 'sample': sample, 'skills': skills, 'proof': proof, 'status': status, 'price': price, 'years': years, 'online': online, 'offline': offline};
+        'suspended': suspended, 'sample': sample, 'skills': skills, 'proof': proof, 'status': status, 'price': price, 'years': years, 'clients': clients, 'online': online, 'offline': offline};
   factory Profile.from(Map m) => Profile(id: m['id'], name: m['name'], role: m['role'], path: m['path'], level: m['level'], sport: m['sport'], sex: m['sex'], goal: m['goal'], diet: m['diet'], region: m['region'], mode: m['mode'],
       gear: m['gear'], focus: m['focus'], city: m['city'], bio: m['bio'], age: m['age'], budget: m['budget'], days: m['days'], minutes: m['minutes'], cm: _n(m['cm']), kg: _n(m['kg']), conditions: {...(m['cond'] as List).cast<String>()},
       joined: _d(m['joined']), seen: _d(m['seen']), ready: m['ready'], premium: m['premium'], suspended: m['suspended'], sample: m['sample'], skills: (m['skills'] as List).cast<String>(), proof: m['proof'], status: m['status'],
-      price: m['price'], years: m['years'], online: m['online'], offline: m['offline']);
+      price: m['price'], years: m['years'], clients: m['clients'] ?? 0, online: m['online'], offline: m['offline']);
 }
 
 class Workout {
@@ -46,11 +59,12 @@ class Workout {
   final String title;
   final Map<String, List<SetEntry>> sets;
   String felt;
+  late String id = newId();
   Workout(this.at, this.title, this.sets, [this.felt = '']);
   double get volume => sets.values.expand((s) => s).fold(0, (t, s) => t + s.kg * s.reps);
   int get count => sets.values.fold(0, (t, s) => t + s.length);
-  Map<String, dynamic> toJson() => {'a': _m(at), 't': title, 'f': felt, 's': {for (final e in sets.entries) e.key: [for (final s in e.value) s.toJson()]}};
-  factory Workout.from(Map m) => Workout(_d(m['a']), m['t'], {for (final e in (m['s'] as Map).entries) e.key: [for (final s in e.value) SetEntry.from(s)]}, m['f']);
+  Map<String, dynamic> toJson() => {'i': id, 'a': _m(at), 't': title, 'f': felt, 's': {for (final e in sets.entries) e.key: [for (final s in e.value) s.toJson()]}};
+  factory Workout.from(Map m) => Workout(_d(m['a']), m['t'], {for (final e in (m['s'] as Map).entries) e.key: [for (final s in e.value) SetEntry.from(s)]}, m['f'])..id = m['i'] ?? newId();
 }
 
 class Run {
@@ -58,9 +72,10 @@ class Run {
   final double km;
   final int seconds;
   final String kind;
-  const Run(this.at, this.km, this.seconds, this.kind);
-  Map<String, dynamic> toJson() => {'a': _m(at), 'k': km, 's': seconds, 't': kind};
-  factory Run.from(Map m) => Run(_d(m['a']), _n(m['k']), m['s'], m['t']);
+  late String id = newId();
+  Run(this.at, this.km, this.seconds, this.kind);
+  Map<String, dynamic> toJson() => {'i': id, 'a': _m(at), 'k': km, 's': seconds, 't': kind};
+  factory Run.from(Map m) => Run(_d(m['a']), _n(m['k']), m['s'], m['t'])..id = m['i'] ?? newId();
 }
 
 class Ate {
@@ -68,9 +83,10 @@ class Ate {
   final String food, slot;
   final double qty;
   String felt;
+  late String id = newId();
   Ate(this.at, this.food, this.qty, this.slot, [this.felt = '']);
-  Map<String, dynamic> toJson() => {'a': _m(at), 'f': food, 'q': qty, 's': slot, 'r': felt};
-  factory Ate.from(Map m) => Ate(_d(m['a']), m['f'], _n(m['q']), m['s'], m['r']);
+  Map<String, dynamic> toJson() => {'i': id, 'a': _m(at), 'f': food, 'q': qty, 's': slot, 'r': felt};
+  factory Ate.from(Map m) => Ate(_d(m['a']), m['f'], _n(m['q']), m['s'], m['r'])..id = m['i'] ?? newId();
 }
 
 class CheckIn {
@@ -91,9 +107,10 @@ class Best {
   final double value;
   final DateTime at;
   final bool low; // lower is better, such as a time
-  const Best(this.name, this.value, this.unit, this.at, {this.low = false});
-  Map<String, dynamic> toJson() => {'n': name, 'v': value, 'u': unit, 'a': _m(at), 'l': low};
-  factory Best.from(Map m) => Best(m['n'], _n(m['v']), m['u'], _d(m['a']), low: m['l']);
+  late String id = newId();
+  Best(this.name, this.value, this.unit, this.at, {this.low = false});
+  Map<String, dynamic> toJson() => {'i': id, 'n': name, 'v': value, 'u': unit, 'a': _m(at), 'l': low};
+  factory Best.from(Map m) => Best(m['n'], _n(m['v']), m['u'], _d(m['a']), low: m['l'])..id = m['i'] ?? newId();
 }
 
 class Goal {
@@ -150,11 +167,12 @@ class Journal {
   String planBy, coachNote, warning;
   double lean, ease;
   int points, feedLimit;
+  bool preview; // trying Premium without paying
   Goal? goal;
   Alarm alarm;
 
   Journal({List<Workout>? workouts, List<Run>? runs, List<Ate>? ate, List<CheckIn>? checks, List<(DateTime, double)>? weights, List<Best>? bests, Map<String, double>? taste, Map<String, int>? water, Map<String, int>? feedSeconds, Map? menu,
-      Set<String>? read, Set<String>? saved, Set<String>? follows, Set<String>? blocked, Set<String>? claimed, List<PlanDay>? plan, this.planBy = '', this.coachNote = '', this.warning = '', this.lean = 0, this.ease = 1, this.points = 0, this.feedLimit = 0, this.goal, Alarm? alarm})
+      Set<String>? read, Set<String>? saved, Set<String>? follows, Set<String>? blocked, Set<String>? claimed, List<PlanDay>? plan, this.planBy = '', this.coachNote = '', this.warning = '', this.lean = 0, this.ease = 1, this.points = 0, this.feedLimit = 0, this.preview = false, this.goal, Alarm? alarm})
       : workouts = workouts ?? [], runs = runs ?? [], ate = ate ?? [], checks = checks ?? [], weights = weights ?? [], bests = bests ?? [], taste = taste ?? {}, water = water ?? {}, feedSeconds = feedSeconds ?? {}, menu = menu ?? {},
         read = read ?? {}, saved = saved ?? {}, follows = follows ?? {}, blocked = blocked ?? {}, claimed = claimed ?? {}, plan = plan ?? [], alarm = alarm ?? Alarm();
 
@@ -176,11 +194,11 @@ class Journal {
   }
 
   Map<String, dynamic> toJson() => {'w': workouts, 'r': runs, 'e': ate, 'c': checks, 'k': [for (final w in weights) [_m(w.$1), w.$2]], 'b': bests, 'ta': taste, 'wa': water, 'fs': feedSeconds, 'mn': menu, 'rd': read.toList(), 'sv': saved.toList(), 'fo': follows.toList(),
-        'bl': blocked.toList(), 'cl': claimed.toList(), 'p': plan, 'pb': planBy, 'cn': coachNote, 'wn': warning, 'l': lean, 'ea': ease, 'pt': points, 'fl': feedLimit, 'g': goal, 'al': alarm};
+        'bl': blocked.toList(), 'cl': claimed.toList(), 'p': plan, 'pb': planBy, 'cn': coachNote, 'wn': warning, 'l': lean, 'ea': ease, 'pt': points, 'fl': feedLimit, 'pv': preview, 'g': goal, 'al': alarm};
   factory Journal.from(Map m) => Journal(workouts: [for (final x in m['w']) Workout.from(x)], runs: [for (final x in m['r']) Run.from(x)], ate: [for (final x in m['e']) Ate.from(x)], checks: [for (final x in m['c']) CheckIn.from(x)],
       weights: [for (final x in m['k']) (_d(x[0]), _n(x[1]))], bests: [for (final x in m['b']) Best.from(x)], taste: {for (final e in (m['ta'] as Map).entries) e.key: _n(e.value)}, water: {...(m['wa'] as Map).cast<String, int>()},
       feedSeconds: {...(m['fs'] as Map).cast<String, int>()}, menu: m['mn'], read: {...(m['rd'] as List).cast<String>()}, saved: {...(m['sv'] as List).cast<String>()}, follows: {...(m['fo'] as List).cast<String>()}, blocked: {...(m['bl'] as List).cast<String>()},
-      claimed: {...(m['cl'] as List).cast<String>()}, plan: [for (final x in m['p']) PlanDay.from(x)], planBy: m['pb'], coachNote: m['cn'], warning: m['wn'], lean: _n(m['l']), ease: _n(m['ea'], 1), points: m['pt'], feedLimit: m['fl'],
+      claimed: {...(m['cl'] as List).cast<String>()}, plan: [for (final x in m['p']) PlanDay.from(x)], planBy: m['pb'], coachNote: m['cn'], warning: m['wn'], lean: _n(m['l']), ease: _n(m['ea'], 1), points: m['pt'], feedLimit: m['fl'], preview: m['pv'] ?? false,
       goal: m['g'] == null ? null : Goal.from(m['g']), alarm: Alarm.from(m['al']));
 }
 
@@ -188,19 +206,23 @@ class Journal {
 class Link {
   final String trainer, client, kind, note;
   String status, private;
+  String id = '';
   final DateTime since;
   Link(this.trainer, this.client, this.kind, this.status, this.since, [this.note = '', this.private = '']);
-  Map<String, dynamic> toJson() => {'t': trainer, 'c': client, 'k': kind, 's': status, 'a': _m(since), 'n': note, 'p': private};
-  factory Link.from(Map m) => Link(m['t'], m['c'], m['k'], m['s'], _d(m['a']), m['n'], m['p']);
+  Map<String, dynamic> toJson() => {'t': trainer, 'c': client, 'k': kind, 's': status, 'a': _m(since), 'n': note, 'p': private, 'i': id};
+  factory Link.from(Map m) => Link(m['t'], m['c'], m['k'], m['s'], _d(m['a']), m['n'], m['p'])..id = m['i'] ?? '';
 }
 
 class Msg {
   final String id, from, to, text, photo;
   final DateTime at;
   bool seen;
+
+  /// '' on the server, 'going' while it is sent, 'failed' when it did not arrive.
+  String state = '';
   Msg(this.id, this.from, this.to, this.text, this.at, {this.photo = '', this.seen = false});
-  Map<String, dynamic> toJson() => {'i': id, 'f': from, 't': to, 'x': text, 'a': _m(at), 'p': photo, 's': seen};
-  factory Msg.from(Map m) => Msg(m['i'], m['f'], m['t'], m['x'], _d(m['a']), photo: m['p'], seen: m['s']);
+  Map<String, dynamic> toJson() => {'i': id, 'f': from, 't': to, 'x': text, 'a': _m(at), 'p': photo, 's': seen, 'w': state};
+  factory Msg.from(Map m) => Msg(m['i'], m['f'], m['t'], m['x'], _d(m['a']), photo: m['p'], seen: m['s'])..state = (m['w'] ?? '') == '' ? '' : 'failed';
 }
 
 /// status: asked, booked, done, cancelled.
@@ -215,11 +237,11 @@ class Booking {
 }
 
 class Reply {
-  final String by, text;
+  final String id, by, text;
   final DateTime at;
-  const Reply(this.by, this.text, this.at);
-  Map<String, dynamic> toJson() => {'b': by, 'x': text, 'a': _m(at)};
-  factory Reply.from(Map m) => Reply(m['b'], m['x'], _d(m['a']));
+  const Reply(this.id, this.by, this.text, this.at);
+  Map<String, dynamic> toJson() => {'i': id, 'b': by, 'x': text, 'a': _m(at)};
+  factory Reply.from(Map m) => Reply(m['i'] ?? newId(), m['b'], m['x'], _d(m['a']));
 }
 
 class Post {

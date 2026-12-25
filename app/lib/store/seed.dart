@@ -102,9 +102,9 @@ void seed(Store s) {
   s.bookings.add(Booking('b${k++}', 'meera', 'leela', ago(-4, 18), 30, 'Video call', 'asked'));
 
   s.posts.addAll([
-    Post('p1', 'meera', 'Weekly question time. Ask me anything about your first pull-up.', ago(0, 8), question: true, likes: {'aarav', 'isha', 'a1'}, replies: [Reply('ritu', 'I can hang for 20 seconds. What next?', ago(0, 9)), Reply('meera', 'Slow lowering. 5 sets of 1, take 5 seconds down.', ago(0, 10))]),
+    Post('p1', 'meera', 'Weekly question time. Ask me anything about your first pull-up.', ago(0, 8), question: true, likes: {'aarav', 'isha', 'a1'}, replies: [Reply('r1', 'ritu', 'I can hang for 20 seconds. What next?', ago(0, 9)), Reply('r2', 'meera', 'Slow lowering. 5 sets of 1, take 5 seconds down.', ago(0, 10))]),
     Post('p2', 'kabir', 'Easy run rule: if you cannot chat, slow down. Yes, even slower.', ago(1, 7), likes: {'vikram', 'aarav', 'a3', 'a5'}),
-    Post('p3', 'aarav', '5K in 27:35 today. Nearly a minute faster than last month!', ago(9, 8), likes: {'meera', 'kabir', 'sana'}, replies: [Reply('sana', 'So good!', ago(9, 9))]),
+    Post('p3', 'aarav', '5K in 27:35 today. Nearly a minute faster than last month!', ago(9, 8), likes: {'meera', 'kabir', 'sana'}, replies: [Reply('r3', 'sana', 'So good!', ago(9, 9))]),
     Post('p4', 'farhan', 'Dal alone is not enough protein. Two katoris of dal is about 19 g. Add curd, paneer, soya or eggs.', ago(2, 13), likes: {'manav', 'pooja', 'a4'}),
     Post('p5', 'a6', 'Only losers skip leg day. You are pathetic.', ago(1, 22)),
     Post('p6', 'tenzin', 'Stiff hips? 90 seconds a side in a deep lunge, after training, not before.', ago(3, 17), likes: {'leela'}),
