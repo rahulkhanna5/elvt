@@ -1,0 +1,9 @@
+6:00 12:30 AM
+Security & privacy notification: Set a screen lock
+Android System notification: Serial console enabled
+Wifi signal full.
+Phone three bars.
+Battery charging, 100 percent.
+System UI isn't responding
+Close app
+Wait

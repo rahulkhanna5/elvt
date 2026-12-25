@@ -1,0 +1,56 @@
+KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+yes: standard output: Broken pipe
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+Performing Streamed Install
+Success
+
+
+== Opens, and a sample person can look around
+PASS  the login page opens
+PASS  the sample athlete gets in
+PASS  Premium is a free preview, with nothing to buy
+
+== The alarm page says what the phone must allow
+PASS  the alarm page opens
+PASS  there is a switch to turn it on
+PASS  it lists what is missing
+PASS  asking for notifications
+PASS  Android shows its own question
+PASS  asking for alarms
+PASS  the right settings page opens
+PASS  the list empties once allowed
+PASS  Android will ring it to the minute  ['RTC_WAKEUP #48: Alarm{7fe94dd type 0 origWhen 1798437600000 whenElapsed 231940698 com.deltoid.deltoid} tag=*walarm*:com.deltoid.deltoid/.AlarmReceiver type=RTC_WAKEUP origWhen=2026-12-28 06:00:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=']
+
+== The alarm rings when the app is closed and the phone is asleep
+PASS  Android closed the app
+PASS  the screen is off and the app is not running  Tue Dec 29 05:59:25 UTC 2026, next alarm ['RTC_WAKEUP #6: Alarm{733e3fc type 0 origWhen 1798524000000 whenElapsed 190030 com.deltoid.deltoid} tag=*walarm*:com.deltoid.deltoid/.AlarmReceiver type=RTC_WAKEUP origWhen=2026-12-29 06:00:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 fl']
+PASS  it rang by itself  Tue Dec 29 06:00:00 UTC 2026
+PASS  it woke the screen
+PASS  it makes a sound on the alarm volume  the notification
+PASS  it opened on the lock screen
+
+== Leaving does not stop it
+PASS  left the app
+PASS  it rang again within a minute  Tue Dec 29 06:01:02 UTC 2026
+PASS  and it sounds without the app being open  the notification
+
+== Only the reps stop it
+PASS  the reps page is there
+PASS  the reps are done
+PASS  it is quiet
+PASS  closed again
+PASS  and it stays quiet  next alarm ['RTC_WAKEUP #46: Alarm{1656d81 type 0 origWhen 1798610400000 whenElapsed 86590031 com.deltoid.deltoid} tag=*walarm*:com.deltoid.deltoid/.AlarmReceiver type=RTC_WAKEUP origWhen=2026-12-30 06:00:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0']
+
+== It still rings after a restart, without opening the app
+PASS  restarted, and the app was not opened
+PASS  Android has the alarm again  ['RTC_WAKEUP #36: Alarm{dd6f45a type 0 origWhen 1798437600000 whenElapsed 231574773 com.deltoid.deltoid} tag=*walarm*:com.deltoid.deltoid/.AlarmReceiver type=RTC_WAKEUP origWhen=2026-12-28 06:00:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=']
+PASS  it rang  Wed Dec 30 06:00:01 IST 2026
+PASS  it sounds  the notification
+PASS  no crash at any time
+
+31 passed, 0 failed

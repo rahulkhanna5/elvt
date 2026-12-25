@@ -1,0 +1,11 @@
+Deltoid
+0.1.0
+Allow setting alarms and reminders
+Allow this app to set alarms and schedule time-sensitive actions. This lets the app run in the background, which may use more battery.  If this permission is off, existing alarms and time-based events scheduled by this app won’t work.
+Navigate up
+Alarms & reminders
+1:36 7:06 PM
+Android System notification:
+Wifi signal full.
+Phone signal full.
+Battery charging, 100 percent.

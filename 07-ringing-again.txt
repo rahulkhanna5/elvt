@@ -1,0 +1,30 @@
+Internet, AndroidWifi Internet,AndroidWifi
+Internet
+Bluetooth, On Bluetooth.
+Bluetooth
+Flashlight, Off Flashlight
+Flashlight
+Do Not Disturb, Off Do Not Disturb.
+Do Not Disturb
+Time to get up
+Alerted
+10 push-ups to stop it. Tap to start.
+Expand
+Deltoid
+Wifi signal full.
+Phone signal full.
+Battery charging, 100 percent.
+At a glance
+Tue, Dec 29 Tue, Dec 29
+Gmail Gmail
+Photos Photos
+YouTube YouTube
+Home
+Phone Phone
+Messages Messages
+Chrome Chrome
+Gmail Predicted app: Gmail
+Google search
+Google app
+Voice search
+Google Lens

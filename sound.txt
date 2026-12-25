@@ -1,0 +1,1558 @@
+Tue Dec 29 06:00:02 UTC 2026
+AudioPlaybackConfiguration piid:111 deviceId:0 type:android.media.MediaPlayer u/pid:10181/905 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:137 mutedState:non
+PARTIAL_WAKE_LOCK                 'AudioMix' ACQ=-1s649ms (uid=1041)
+PARTIAL_WAKE_LOCK                 'AudioMix' ACQ=-1s645ms (uid=1041)
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+
+Tue Dec 29 06:01:03 UTC 2026
+AudioPlaybackConfiguration piid:119 deviceId:0 type:android.media.MediaPlayer u/pid:10209/5225 state:paused attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:145 mutedState:non
+AudioPlaybackConfiguration piid:127 deviceId:0 type:android.media.MediaPlayer u/pid:10181/905 state:idle attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:153 mutedState:none  
+PARTIAL_WAKE_LOCK                 'AudioMix' ACQ=-187ms (uid=1041)
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+
+Tue Dec 29 06:01:04 UTC 2026
+AudioPlaybackConfiguration piid:119 deviceId:0 type:android.media.MediaPlayer u/pid:10209/5225 state:paused attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:145 mutedState:non
+AudioPlaybackConfiguration piid:127 deviceId:2 type:android.media.MediaPlayer u/pid:10181/905 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:153 mutedState:non
+PARTIAL_WAKE_LOCK                 'AudioMix' ACQ=-583ms (uid=1041 ws=WorkSource{10181})
+PARTIAL_WAKE_LOCK                 'AudioMix' ACQ=-591ms (uid=1041)
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+
+Tue Dec 29 06:01:35 UTC 2026
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:01:06.336 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:13.069 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.069 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.405 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.414 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.432 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.432 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.437 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.437 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.477 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.477 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.831 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.831 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.837 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.837 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.322 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.322 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.328 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.329 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.589 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.590 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:30.674 - 1041 (com.google.android.gms,...) - REL AudioMix
+
+Tue Dec 29 06:01:35 UTC 2026
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:01:06.336 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:13.069 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.069 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.405 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.414 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.432 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.432 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.437 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.437 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.477 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.477 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.831 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.831 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.837 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.837 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.322 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.322 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.328 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.329 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.589 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.590 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:30.674 - 1041 (com.google.android.gms,...) - REL AudioMix
+
+Tue Dec 29 06:01:35 UTC 2026
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:01:06.336 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:13.069 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.069 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.405 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.414 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.432 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.432 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.437 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.437 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.477 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.477 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.831 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.831 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.837 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.837 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.322 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.322 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.328 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.329 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.589 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.590 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:30.674 - 1041 (com.google.android.gms,...) - REL AudioMix
+
+Tue Dec 29 06:01:36 UTC 2026
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:01:06.336 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:13.069 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.069 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.405 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.414 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.432 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.432 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.437 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.437 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.477 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.477 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.831 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.831 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.837 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.837 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.322 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.322 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.328 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.329 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.589 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.590 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:30.674 - 1041 (com.google.android.gms,...) - REL AudioMix
+
+Tue Dec 29 06:01:36 UTC 2026
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:01:06.336 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:13.069 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.069 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.405 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.414 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.432 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.432 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.437 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.437 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.477 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.477 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.831 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.831 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.837 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.837 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.322 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.322 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.328 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.329 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.589 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.590 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:30.674 - 1041 (com.google.android.gms,...) - REL AudioMix
+
+Tue Dec 29 06:01:37 UTC 2026
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:01:06.336 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:13.069 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.069 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.405 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.414 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.432 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.432 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.437 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.437 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.477 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.477 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.831 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.831 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.837 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.837 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.322 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.322 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.328 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.329 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.589 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.590 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:30.674 - 1041 (com.google.android.gms,...) - REL AudioMix
+
+Tue Dec 29 06:01:37 UTC 2026
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:01:06.336 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:13.069 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.069 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.405 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.414 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.432 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.432 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.437 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.437 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.477 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.477 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.831 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.831 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.837 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.837 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.322 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.322 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.328 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.329 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.589 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.590 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:30.674 - 1041 (com.google.android.gms,...) - REL AudioMix
+
+Tue Dec 29 06:01:37 UTC 2026
+12-25 13:34:58.635 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:34:58.666 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:01.637 - 1041 (android,...) - REL AudioMix
+12-25 13:35:01.675 - 1041 (android,...) - REL AudioMix
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:04.661 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:07.668 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:18.461 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:18.462 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:18.892 - 1041 (android,...) - REL AudioMix
+12-25 13:35:18.893 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:21.447 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.706 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:21.933 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:25.259 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:34.246 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:35:34.404 - 1041 (android,...) - REL AudioMix
+12-25 13:35:34.404 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:35:37.282 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:35:58.294 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - REL AudioMix
+12-25 13:35:58.296 - 1041 (com.google.android.inputmethod.latin) - ACQ AudioMix (partial)
+12-25 13:35:58.460 - 1041 (android,...) - REL AudioMix
+12-25 13:35:58.460 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:01.336 - 1041 (android,...) - REL AudioMix
+12-25 13:36:13.657 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.658 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:13.817 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:13.818 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:16.709 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.031 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.031 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:19.316 - 1041 (android,...) - REL AudioMix
+12-25 13:36:19.316 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:22.078 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:24.970 - 1041 (android,...) - REL AudioMix
+12-25 13:36:24.970 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:25.139 - 1041 (android,...) - REL AudioMix
+12-25 13:36:25.139 - 1041 (android,...) - ACQ AudioMix (partial)
+12-25 13:36:28.008 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.506 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.508 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:30.672 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-25 13:36:30.681 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-25 13:36:33.583 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:00.292 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:00.343 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:02.013 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:00:02.013 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:00:03.305 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.498 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:04.531 - 1041 (android,...) - REL AudioMix
+12-29 06:00:04.531 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.463 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.463 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:11.516 - 1041 (android,...) - REL AudioMix
+12-29 06:00:11.517 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:18.151 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.152 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:00:18.166 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.262 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:22.267 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.174 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-29 06:00:26.179 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-29 06:00:30.118 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.118 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:30.126 - 1041 (android,...) - REL AudioMix
+12-29 06:00:30.127 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.062 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.062 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:34.070 - 1041 (android,...) - REL AudioMix
+12-29 06:00:34.070 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.007 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.007 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:38.014 - 1041 (android,...) - REL AudioMix
+12-29 06:00:38.014 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.636 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.636 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:40.644 - 1041 (android,...) - REL AudioMix
+12-29 06:00:40.644 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.209 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.209 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:47.214 - 1041 (android,...) - REL AudioMix
+12-29 06:00:47.214 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.153 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.153 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:51.161 - 1041 (android,...) - REL AudioMix
+12-29 06:00:51.161 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.096 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.096 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:55.105 - 1041 (android,...) - REL AudioMix
+12-29 06:00:55.105 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.726 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.727 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:00:57.731 - 1041 (android,...) - REL AudioMix
+12-29 06:00:57.731 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.671 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.671 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:01.678 - 1041 (android,...) - REL AudioMix
+12-29 06:01:01.678 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:02.995 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:03.304 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:03.312 - 1041 (com.android.systemui) - REL AudioMix
+12-29 06:01:03.312 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-29 06:01:06.336 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.065 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:13.069 - 1041 (android,...) - REL AudioMix
+12-29 06:01:13.069 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.405 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.414 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:14.432 - 1041 (android,...) - REL AudioMix
+12-29 06:01:14.432 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.437 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.437 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:18.477 - 1041 (android,...) - REL AudioMix
+12-29 06:01:18.477 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.831 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.831 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:23.837 - 1041 (android,...) - REL AudioMix
+12-29 06:01:23.837 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.322 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.322 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:25.328 - 1041 (android,...) - REL AudioMix
+12-29 06:01:25.329 - 1041 (android,...) - ACQ AudioMix (partial)
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.095 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.589 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.590 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - REL AudioMix
+12-29 06:01:27.808 - 1041 (com.google.android.gms,...) - ACQ AudioMix (partial)
+12-29 06:01:30.674 - 1041 (com.google.android.gms,...) - REL AudioMix
+
+Wed Dec 30 06:00:01 IST 2026
+AudioPlaybackConfiguration piid:103 deviceId:0 type:android.media.MediaPlayer u/pid:10181/785 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:105 mutedState:non
+PARTIAL_WAKE_LOCK                 'AudioMix' ACQ=-151ms (uid=1041 ws=WorkSource{10181})
+PARTIAL_WAKE_LOCK                 'AudioMix' ACQ=-171ms (uid=1041)
+12-25 13:41:17.657 - 1041 (com.google.android.gsf,...) - ACQ AudioMix (partial)
+12-25 13:41:17.657 - 1041 (com.google.android.gsf,...) - ACQ AudioMix (partial)
+12-25 13:41:20.683 - 1041 (com.android.inputdevices,...) - REL AudioMix
+12-25 13:41:20.686 - 1041 (com.android.inputdevices,...) - REL AudioMix
+12-25 13:41:25.238 - 1041 (com.google.android.gsf,...) - ACQ AudioMix (partial)
+12-25 13:41:25.241 - 1041 (com.google.android.gsf,...) - ACQ AudioMix (partial)
+12-25 13:41:28.251 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-25 13:41:28.252 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-30 00:29:16.015 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-30 00:29:16.016 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-30 00:29:17.545 - 1041 (com.google.android.apps.wellbeing) - REL AudioMix
+12-30 00:29:17.547 - 1041 (com.google.android.apps.wellbeing) - ACQ AudioMix (partial)
+12-30 00:29:19.023 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-30 00:29:20.211 - 1041 (com.google.android.apps.messaging) - REL AudioMix
+12-30 00:29:20.211 - 1041 (com.google.android.apps.messaging) - ACQ AudioMix (partial)
+12-30 00:29:23.076 - 1041 (com.android.inputdevices,...) - REL AudioMix
+12-30 00:30:01.376 - 1041 (com.android.systemui) - ACQ AudioMix (partial)
+12-30 00:30:01.378 - 1041 (com.android.inputdevices,...) - ACQ AudioMix (partial)
+12-30 00:30:01.398 - 1041 (com.google.android.gsf,...) - REL AudioMix
+12-30 00:30:01.398 - 1041 (com.google.android.gsf,...) - ACQ AudioMix (partial)
+
