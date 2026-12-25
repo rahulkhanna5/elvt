@@ -2,7 +2,7 @@
 @font-face { font-family: Archivo; src: url(/assets/assets/fonts/Archivo.ttf); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root { --coral: #ff6f4e; --wine: #2a0712; --sky: #bfe4f3; --blush: #fff1ec; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--wine); background: #fff; font: 440 17px/1.55 Archivo, system-ui, sans-serif; }
 main, header, footer { max-width: 720px; margin: 0 auto; padding: 0 22px; }
 header { padding-top: 24px; }
