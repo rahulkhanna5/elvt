@@ -1,4 +1,4 @@
-# Tries the Android app on a pretend phone. Pictures and results go to the branches "android-test-person" and "android-test-parts", which are public like the rest.
+# Tries the Android app on a pretend phone. Pictures and results go to the branches "android-test-parts", "android-test-person" and "android-test-alarm", which are public like the rest.
 name: Android phone test
 on:
   workflow_dispatch:
@@ -10,8 +10,8 @@ permissions: { contents: write }
 
 jobs:
   phone:
-    # Two phones at the same time: one checks the parts written for Android, the other uses the finished app like a person.
-    strategy: { fail-fast: false, matrix: { part: [parts, person] } }
+    # Three phones at the same time: one checks the parts written for Android, two use the finished app like a person.
+    strategy: { fail-fast: false, matrix: { part: [parts, person, alarm] } }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -23,11 +23,11 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - name: Look for this app from an earlier run
         id: ready
-        if: matrix.part == 'person'
+        if: matrix.part != 'parts'
         uses: actions/cache/restore@v5
         with:
           path: ready
-          key: apk-${{ hashFiles('app/lib/**', 'app/assets/**', 'app/pubspec.lock', 'app/android/app/build.gradle.kts', 'app/android/app/src/main/**') }}
+          key: apk-${{ hashFiles('app/lib/**', 'app/assets/**', 'app/pubspec.lock', 'app/android/app/*.kts', 'app/android/app/*.pro', 'app/android/app/src/main/**') }}
       - name: Get Flutter
         if: steps.ready.outputs.cache-hit != 'true'
         run: |
@@ -67,7 +67,7 @@ jobs:
           flutter build apk --release --target-platform android-x64
           mkdir -p ../ready && cp build/app/outputs/flutter-apk/app-release.apk ../ready/
       - name: Keep the app for the next run
-        if: matrix.part == 'person' && steps.ready.outputs.cache-hit != 'true'
+        if: matrix.part != 'parts' && steps.ready.outputs.cache-hit != 'true'
         uses: actions/cache/save@v5
         with: { path: ready, key: '${{ steps.ready.outputs.cache-primary-key }}' }
       - name: Test the camera counter and the watch data
@@ -78,10 +78,10 @@ jobs:
           adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
           ./gradlew app:connectedDebugAndroidTest -Ptarget-platform=android-x64
       - name: Use the finished app like a person
-        if: matrix.part == 'person'
+        if: matrix.part != 'parts'
         run: |
           mkdir -p "$RUNNER_TEMP/out"; exec > >(tee -a "$RUNNER_TEMP/out/steps.txt") 2>&1
-          timeout 1500 "$RUNNER_TEMP/py/bin/python" -u app/tool/phone_test.py ready/app-release.apk "$RUNNER_TEMP/out"
+          timeout 1500 "$RUNNER_TEMP/py/bin/python" -u app/tool/phone_test.py ready/app-release.apk "$RUNNER_TEMP/out" ${{ matrix.part }}
       - name: Save the results
         if: always()
         env: { TO: 'android-test-${{ matrix.part }}' }

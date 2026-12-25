@@ -126,6 +126,10 @@ def front():
     return APP in ''.join(l for l in sh('dumpsys activity activities').splitlines() if 'ResumedActivity' in l)
 
 
+def crashes():
+    return [l for l in adb('logcat', '-d').splitlines() if 'FATAL EXCEPTION' in l or ' E AndroidRuntime' in l]
+
+
 def planned():
     """What Android has set for the app, for the report."""
     lines = sh('dumpsys alarm').splitlines()
@@ -160,13 +164,14 @@ def camera():
     start('^Train$', '^Count reps', '^Squats$')
     note(phone.tap('Start the camera', 20), 'the counter page opens')
     note(phone.tap('(?i)while using the app', 15), 'Android asks before the camera is used')
-    note(phone.find('Looking for you|Stand|Step|back|whole', 40), 'it is watching for a person')
+    note(phone.find('Looking for you', 40) and not phone.find('cannot run|busy|No camera', 1), 'it is watching for a person')
     time.sleep(6)
     snap('camera')
     note(running() and front(), 'it is still running')
     log = adb('logcat', '-d')
     note('FATAL EXCEPTION' not in log, 'nothing crashed')
     blocked = [l for l in log.splitlines() if 'cct' in l.lower()]
+    (OUT / 'app-log.txt').write_text(adb('logcat', '-d', '-s', 'Deltoid', 'flutter', 'AndroidRuntime'))
     (OUT / 'usage-reports.txt').write_text('\n'.join(blocked) or 'No line about usage reports at all.')
     note(not [l for l in log.splitlines() if 'Making request to' in l or 'firebaselogging' in l], 'no usage report is sent to Google', f'{len(blocked)} lines about it')
 
@@ -176,13 +181,15 @@ def permits():
     start('^Wake-up alarm$')
     note(phone.find('It stops when you have done your reps', 20), 'the alarm page opens')
     switch = until(lambda: next((n for n in phone.seen() if n[4] == 'true'), None), 10)
+    if not note(switch, 'there is a switch to turn it on'):
+        return
     if switch[3] != 'true':
         sh(f'input tap {switch[1]} {switch[2]}')
     time.sleep(2)
     note(phone.find('more step', 10), 'it lists what is missing')
     snap('alarm-needs')
     note(phone.tap('Let it make a sound', 5), 'asking for notifications')
-    note(phone.tap('^Allow', 10), 'Android shows its own question')
+    note(phone.tap('^Allow$', 10), 'Android shows its own question')
     note(phone.tap('Let it ring on time', 5), 'asking for alarms')
     time.sleep(2)
     snap('android-settings')
@@ -199,17 +206,18 @@ def permits():
     time.sleep(2)
     snap('alarm-ready')
     note(not phone.find('Let it (make|ring)', 3), 'the list empties once allowed')
-    note(planned(), 'Android has the alarm', planned())
+    note('window=0 ' in ''.join(planned()), 'Android will ring it to the minute', planned())
 
 
 def closed():
     """The alarm rings when the app is closed and the phone is asleep"""
-    note(close(), 'Android closed the app')
     clock(day)
+    time.sleep(3)  # a changed clock wakes the app for a moment, to plan its alarm again
+    note(close(), 'Android closed the app')
     sh('input keyevent KEYCODE_SLEEP')
     time.sleep(3)
     note(not awake() and not running(), 'the screen is off and the app is not running', f'{sh("date").strip()}, next alarm {planned()}')
-    note(until(lambda: ringing() or front(), 50), 'it rang by itself', sh('date').strip())
+    note(until(lambda: ringing() or front(), 80), 'it rang by itself', sh('date').strip())
     note(until(awake, 10), 'it woke the screen')
     note(until(lambda: sounding()[0], 15), 'it makes a sound on the alarm volume')
     time.sleep(4)
@@ -246,6 +254,7 @@ def reps():
 def restart():
     """It still rings after a restart, without opening the app"""
     global phone
+    crash.extend(crashes())  # the log does not survive
     adb('reboot')
     time.sleep(15)
     adb('wait-for-device', t=240)
@@ -255,10 +264,11 @@ def restart():
     adb('wait-for-device')
     time.sleep(25)  # Android tells apps about the restart a little later
     note(not front(), 'restarted, and the app was not opened')
-    note(planned(), 'Android has the alarm again', planned())
+    note('window=0 ' in ''.join(planned()), 'Android has the alarm again', planned())
+    sh('cmd alarm set-timezone Asia/Kolkata')  # this phone forgets it
     clock(day + dt.timedelta(days=1))
     sh('input keyevent KEYCODE_SLEEP')
-    note(until(lambda: ringing() or front(), 60), 'it rang', sh('date').strip())
+    note(until(lambda: ringing() or front(), 90), 'it rang', sh('date').strip())
     time.sleep(5)
     phone = Phone()
     snap('ringing-after-restart')
@@ -266,6 +276,7 @@ def restart():
 
 def watch():
     """Health Connect asks, and gives what was allowed"""
+    clock((day + dt.timedelta(days=1)).replace(hour=12))  # in the first half hour the app opens on the alarm
     start('How did you sleep|^Check in')
     note(phone.tap('Fill in from your watch', 20), 'the check-in offers it')
     time.sleep(4)
@@ -293,14 +304,15 @@ print(adb('install', '-r', APK, t=300))
 width, height = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
 phone = Phone()
 # The sample alarm is at 6:00 on weekdays. A Tuesday, so the day after a restart is a weekday too.
-day = dt.datetime.now().replace(hour=5, minute=59, second=40, microsecond=0) + dt.timedelta(days=1)
+day = dt.datetime.now().replace(hour=5, minute=59, second=15, microsecond=0) + dt.timedelta(days=1)
 while day.weekday() != 1:
     day += dt.timedelta(days=1)
 
-for f in (opens, camera, permits, closed, again, reps, restart, watch):
+crash = []
+for f in {'person': (opens, camera, watch), 'alarm': (opens, permits, closed, again, reps, restart)}[sys.argv[3]]:
     part(f)
 
-crash = [l for l in adb('logcat', '-d').splitlines() if 'FATAL EXCEPTION' in l or (' E AndroidRuntime' in l)]
+crash += crashes()
 note(not [l for l in crash if APP in l], 'no crash at any time')
 (OUT / 'crashes.txt').write_text('\n'.join(crash[:200]))
 bad = sum(r.startswith('FAIL') for r in report)

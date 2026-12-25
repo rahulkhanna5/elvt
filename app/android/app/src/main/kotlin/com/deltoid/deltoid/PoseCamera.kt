@@ -3,6 +3,7 @@ package com.deltoid.deltoid
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.SystemClock
+import android.util.Log
 import android.view.View
 import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
@@ -58,6 +59,7 @@ class PoseCamera(private val activity: MainActivity) : PlatformViewFactory(Stand
                 if (finder == null) finder = PoseFinder(activity)
                 activity.runOnUiThread { open(done) }
             } catch (e: Throwable) { // a processor the library was not built for ends up here too
+                Log.w("Deltoid", "No camera counter", e)
                 activity.runOnUiThread { done("This phone cannot run the camera counter.") }
             }
         }
@@ -78,6 +80,7 @@ class PoseCamera(private val activity: MainActivity) : PlatformViewFactory(Stand
                 cameras.bindToLifecycle(activity, face, preview, frames)
                 done(null)
             } catch (e: Exception) {
+                Log.w("Deltoid", "No camera", e)
                 done("The camera is busy in another app. Close it and try again.")
             }
         }, activity.mainExecutor)

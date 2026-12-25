@@ -24,6 +24,18 @@ void main() {
     }
   });
 
+  testWidgets('a screen reader finds the way to your profile', (t) async {
+    final hear = t.ensureSemantics(), s = await fresh();
+    s.enterSample('aarav');
+    for (final p in ['/today', '/learn']) {
+      final go = await show(t, s, p);
+      await t.tap(find.bySemanticsLabel(RegExp(r'^Your profile$')));
+      await settle(t);
+      expect(go.state.uri.path, '/me', reason: p);
+    }
+    hear.dispose();
+  });
+
   test('each role stays in its own portal', () async {
     final s = await fresh();
     expect(guard(s, '/today'), '/join');

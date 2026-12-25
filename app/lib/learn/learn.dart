@@ -88,7 +88,7 @@ class _LearnState extends State<Learn> {
     final list = guides.where((g) => g.group == group).toList();
     return Screen(
       title: 'Learn', wide: 1040,
-      action: Row(children: [IconButton(tooltip: 'Search', onPressed: () => context.push('/learn/search'), icon: const Icon(Icons.search_rounded, size: 27)), if (s.me != null && !wide) InkWell(borderRadius: dee(24), onTap: () => context.push('/me'), child: Face(s.me!.name, size: 38))]),
+      action: Row(children: [IconButton(tooltip: 'Search', onPressed: () => context.push('/learn/search'), icon: const Icon(Icons.search_rounded, size: 27)), if (s.me != null && !wide) Mine(s.me!.name)]),
       children: [
         BodyPicker(view!, (v) => setState(() {
               view = v;

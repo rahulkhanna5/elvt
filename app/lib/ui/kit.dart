@@ -306,6 +306,14 @@ class Face extends StatelessWidget {
       child: Container(width: size, height: size, alignment: const Alignment(-.12, 0), decoration: BoxDecoration(color: onPanel ? C.white : name.codeUnits.fold(0, (a, b) => a + b).isEven ? C.sky : C.blush, borderRadius: dee(size)), child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: type(size * .42, weight: 760, width: 112, line: 1))));
 }
 
+/// The person's own face, which opens their page. A container, so a screen reader finds a button and not the end of the title.
+class Mine extends StatelessWidget {
+  final String name;
+  const Mine(this.name, {super.key});
+  @override
+  Widget build(BuildContext context) => Semantics(container: true, button: true, label: 'Your profile', child: InkWell(borderRadius: dee(24), onTap: () => context.push('/me'), child: Face(name, size: 38)));
+}
+
 class Tag extends StatelessWidget {
   final String text;
   final Color color;

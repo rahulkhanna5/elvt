@@ -41,7 +41,7 @@ class Today extends StatelessWidget {
     final tasks = [('train', 'Train or run', i == null ? '/train/run' : '/train/day/$i', 10), ('checkin', 'Check in', '/checkin', 5), ('food', 'Log a meal', '/fuel', 5), ('learn', 'Learn one thing', '/learn/lessons', 5)];
     return Screen(
       title: when(now, now) == 'Today' ? weekdays[now.weekday - 1] : '', line: '${dateText(now)}. Hello, ${p.first}.', wide: 960,
-      action: Row(children: [IconButton(tooltip: 'Wake-up alarm', onPressed: () => context.push('/alarm'), icon: Icon(j.alarm.on ? Icons.alarm_on_rounded : Icons.alarm_rounded)), InkWell(borderRadius: dee(24), onTap: () => context.push('/me'), child: Semantics(label: 'Your profile', button: true, child: Face(p.name, size: 38)))]),
+      action: Row(children: [IconButton(tooltip: 'Wake-up alarm', onPressed: () => context.push('/alarm'), icon: Icon(j.alarm.on ? Icons.alarm_on_rounded : Icons.alarm_rounded)), Mine(p.name)]),
       children: [
         if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 14), child: Panel(color: C.sky, round: 34, onTap: () => context.push('/chats/${s.coachLink!.trainer}'), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Face(s.people[s.coachLink!.trainer]!.name, size: 34, onPanel: true), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(s.people[s.coachLink!.trainer]!.first, style: T.small), Text(note, style: T.bold)]))]))),
         Cols(min: 380, [
