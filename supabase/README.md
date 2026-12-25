@@ -4,7 +4,7 @@ The tables, access rules and admin actions behind accounts, chat, bookings and t
 
 The app talks to the Supabase project **Deltoid** (`ausptzbmtsajeeqrusjy`, Mumbai, free plan). Its address and publishable key are in `app/lib/store/server.dart`. That key is meant to be public: the rules here decide what it can do. Never put the secret or `service_role` key in the app or in this repository.
 
-**Status on 25 December 2026: all four files in `migrations` are applied.** They were pasted into the SQL editor and match the tested version.
+**Status on 25 December 2026: the first four files in `migrations` are applied.** They were pasted into the SQL editor and match the tested version. The fifth, `20261225100000_payments.sql`, is **not** applied. It is part of [switching payments on](payments.md).
 
 ## Check it on your own machine
 
@@ -59,9 +59,14 @@ where id = (select id from auth.users where email = 'you@example.com');
 
 ## Before launch
 
-- **Confirm emails.** Authentication, Sign In / Providers, then Confirm email under User Signups at the top. Press Save changes. It can be off while you test, so anyone can sign up at once. Turn it back on before launch, or people can sign up with an address that is not theirs.
-- **Address in emails.** Authentication, URL Configuration, Site URL: `https://deltoid-app.vercel.app`. Links in emails open there.
-- **Email service.** Supabase's own email only reaches your team and sends a few an hour. Connect a service (custom SMTP) for real people.
+- **Confirm emails.** Authentication, Sign In / Providers, then Confirm email under User Signups at the top. It is on. Keep it on, or people can sign up with an address that is not theirs.
+- **Address in emails.** Authentication, URL Configuration, Site URL: `https://deltoid-app.vercel.app`. Links in emails open there, for sign-up and "forgot password".
+- **Email service.** Supabase's own email only reaches your team and sends a few an hour. To reach real people with a Gmail made for Deltoid:
+  1. In that Gmail account, turn on 2-Step Verification. Then make an app password at `https://myaccount.google.com/apppasswords`. It is 16 letters.
+  2. Supabase, Authentication, Emails, SMTP Settings: turn on custom SMTP.
+  3. Sender email and Username: the Gmail address. Sender name: Deltoid. Host: `smtp.gmail.com`. Port: `465`. Password: the 16 letters. Save.
+  4. In the app, press "Forgot password" with your own email and check that it arrives.
+  5. Authentication, Rate Limits: raise emails per hour when more people join. Gmail itself allows about 500 a day.
 - **Leaked passwords.** Turn on leaked-password protection in the same place, if your plan has it.
 - **Sleeping project.** A free project pauses after about a week without use. Resume it in the dashboard.
 
@@ -105,6 +110,5 @@ What stays is listed on `/delete-account`. If you change what the app saves, sho
 
 ## Not built yet
 
-- Payments. `accounts.premium_until` is where a payment webhook would write.
-- Push notifications and phone alarms when the app is closed.
-- "Forgot password". It needs the email service.
+- Push notifications for new messages and trainer requests.
+- Buying Premium on an iPhone.

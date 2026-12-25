@@ -51,6 +51,9 @@ class Store extends ChangeNotifier {
   /// Totals for the admin that no single person can see, such as messages sent.
   Map<String, dynamic> counts = {};
 
+  /// What the server says about paying: `web` and `google` are true once switched on, `mine` is what this person pays for.
+  Map shop = const {};
+
   /// Hours other people have taken, for a trainer you want to book.
   final busy = <String, List<(DateTime, DateTime)>>{};
 
@@ -285,6 +288,7 @@ class Store extends ChangeNotifier {
     reports = [];
     audit = [];
     counts = {};
+    shop = const {};
     busy.clear();
     draft = {};
     draftFor = '';
@@ -338,6 +342,12 @@ class Store extends ChangeNotifier {
     if (real) {
       final server = _live.server;
       try {
+        // First, or someone would keep paying for an account that is gone.
+        await server.pay({'do': 'stop', 'now': true});
+      } on Refused {
+        // The database refuses below if a payment is still running.
+      }
+      try {
         await server.dropPhotos(id);
         await server.run('delete_my_account');
       } on Refused catch (e) {
@@ -374,6 +384,25 @@ class Store extends ChangeNotifier {
   void tryPlus(bool on) {
     real ? mine.preview = on : me!.premium = on;
     changed();
+  }
+
+  Future<Map> pay(Map<String, dynamic> ask) => _live.server.pay(ask);
+
+  /// Asks what can be bought. Payments stay hidden when the server does not know them.
+  Future<void> lookAtShop() async {
+    if (!real) return;
+    try {
+      shop = await pay({'do': 'state'});
+    } on Refused {
+      shop = const {};
+    }
+    notifyListeners();
+  }
+
+  /// Fetches what a payment changed.
+  Future<void> paid() async {
+    await reload();
+    await lookAtShop();
   }
 
   void readWarning() {

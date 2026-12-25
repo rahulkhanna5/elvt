@@ -344,7 +344,7 @@ void say(BuildContext c, String text) => ScaffoldMessenger.of(c)..clearSnackBars
 
 /// Opens a plain page of the website, such as /privacy. Those live in web/ so anyone can read them without the app.
 Future<void> openPage(BuildContext c, String path) async {
-  final page = kIsWeb ? Uri.base.resolve(path) : Uri.parse('https://deltoid-app.vercel.app$path');
+  final page = kIsWeb ? Uri.base.resolve(path) : Uri.parse('https://deltoid-app.vercel.app').resolve(path);
   if (!await launchUrl(page, mode: LaunchMode.externalApplication) && c.mounted) say(c, 'That did not open. Visit $page');
 }
 

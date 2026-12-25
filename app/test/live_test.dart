@@ -479,6 +479,39 @@ void main() {
     expect(left, isEmpty, reason: 'nothing of theirs is left behind');
   });
 
+  test('Premium: hidden until switched on, then paid, stopped, and gone with the account', () async {
+    final p = await join('Payal', 'coach');
+    await p.s.lookAtShop();
+    expect(p.s.shop, isEmpty);
+    await expectLater(p.s.pay({'do': 'start'}), throwsA(isA<Closed>()));
+
+    await post('shop', 'open');
+    addTearDown(() => post('shop', 'closed'));
+    await p.s.lookAtShop();
+    expect((p.s.shop['web'], p.s.shop['google'], p.s.shop['mine']), (true, true, null));
+    final order = await p.s.pay({'do': 'start'});
+    expect((await p.s.pay({'do': 'check', 'id': order['id']}))['until'], null);
+    expect(p.s.me!.premium, false);
+    await post('pay', order['id']);
+    expect((await p.s.pay({'do': 'check', 'id': order['id']}))['until'], isNotNull);
+    await p.s.paid();
+    expect((p.s.me!.premium, p.s.plus, p.s.shop['mine']['renews']), (true, true, true));
+    await expectLater(p.s.pay({'do': 'start'}), throwsA(isA<Refused>().having((e) => e.say, 'say', 'You already have Premium.')));
+
+    // With the payment part out of reach the account stays, or the payments would run on with nobody to stop them.
+    final id = p.s.myId;
+    await post('shop', 'closed');
+    expect(await p.s.deleteMe(), false);
+    expect(p.heard.last, contains('Premium payments are still running'));
+    expect(p.s.real, true);
+    await post('shop', 'open');
+    await p.s.pay({'do': 'stop'});
+    await p.s.paid();
+    expect((p.s.me!.premium, p.s.shop['mine']['renews']), (true, false), reason: 'the paid month stays');
+    expect(await p.s.deleteMe(), true);
+    expect((await sql("select count(*)::int n from public.subscriptions where person = '$id'")).single['n'], 0);
+  });
+
   test('deleting an account erases it everywhere', () async {
     final id = asha.s.myId!;
     expect(await asha.s.deleteMe(), true);

@@ -14,6 +14,7 @@ import '../store/store.dart';
 import '../ui/figure_view.dart';
 import '../ui/kit.dart';
 import 'bell_none.dart' if (dart.library.js_interop) 'bell_web.dart' as browser;
+import 'bell_phone.dart';
 
 /// Two sounds. Silent in tests.
 abstract final class Sound {
@@ -34,7 +35,10 @@ abstract final class Sound {
     try {
       _loop = AudioPlayer();
       await _loop!.setReleaseMode(ReleaseMode.loop);
+      // On the alarm volume, so a silent phone still rings.
+      if (onAndroid) await _loop!.setAudioContext(AudioContext(android: const AudioContextAndroid(usageType: AndroidUsageType.alarm, contentType: AndroidContentType.sonification)));
       await _loop!.play(AssetSource('sound/alarm.wav'));
+      if (onAndroid) phoneLine.invokeMethod('hush').ignore(); // the notification can stop now
     } catch (_) {}
   }
 
@@ -282,40 +286,41 @@ class AlarmWatch extends StatefulWidget {
 }
 
 class _AlarmWatchState extends State<AlarmWatch> {
+  late final Store s = context.readStore;
   Timer? _t;
   @override
   void initState() {
     super.initState();
     _t = Timer.periodic(const Duration(seconds: 5), (_) => _look());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _look());
+    s.addListener(_tell);
     browser.ready(_wanted, (t) => trouble.value = t);
   }
 
   /// True when a tap should also get the browser ready to ring.
   bool _wanted() {
     if (!mounted) return false;
-    final s = context.readStore;
     return s.me != null && (s.mine.alarm.on || const ['/alarm', '/ring'].contains(widget.router.state.uri.path));
   }
 
+  /// Keeps the phone's copy of the alarm the same as this one. It is off for someone who logged out.
+  void _tell() => tellPhone(s.me?.ready == true ? s.mine.alarm : Alarm(), s.now);
+
   void _look() {
-    final s = context.readStore;
+    if (!mounted) return;
+    _tell();
     if (s.me?.ready == true && s.mine.alarm.due(s.now) && widget.router.state.uri.path != '/ring') widget.router.go('/ring');
   }
 
   @override
   void dispose() {
     _t?.cancel();
+    s.removeListener(_tell);
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// Asks the iPhone to notify at the set time, so the alarm still speaks up when the app is closed.
-void tellPhone(Alarm a) {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
-  const MethodChannel('deltoid/alarm').invokeMethod('set', {'on': a.on, 'hour': a.hour, 'minute': a.minute, 'days': a.days.toList()}).ignore();
 }
 
 /// What stands between a web alarm and a sound, in a plain sentence. Empty when nothing does.
@@ -330,7 +335,7 @@ class Trouble extends StatelessWidget {
       );
 }
 
-/// Keeps the screen lit while this is showing, on Android and in browsers. A sleeping phone cannot ring.
+/// Keeps the screen lit while this is showing, on Android and in browsers. A sleeping browser cannot ring.
 class Awake extends StatefulWidget {
   final bool on;
   final Widget child;
@@ -348,7 +353,7 @@ class _AwakeState extends State<Awake> {
     _held = on;
     _holding += on ? 1 : -1;
     browser.awake(_holding > 0);
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) const MethodChannel('deltoid/alarm').invokeMethod('awake', _holding > 0).ignore();
+    if (onAndroid) phoneLine.invokeMethod('awake', _holding > 0).ignore();
   }
 
   @override
@@ -377,16 +382,15 @@ class AlarmPage extends StatelessWidget {
   const AlarmPage({super.key});
   @override
   Widget build(BuildContext context) {
-    final s = context.store, a = s.mine.alarm, next = a.next(s.now), phone = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    final s = context.store, a = s.mine.alarm, next = a.next(s.now);
     void put(VoidCallback f) {
       f();
       a.lastDay = '';
       s.changed();
-      tellPhone(a);
     }
 
     final left = next?.difference(s.now);
-    return Awake(on: a.on, child: Screen(back: true, title: 'Wake-up alarm', line: 'It stops when you have done your reps. Not before.', wide: 620, children: [
+    return Awake(on: a.on && kIsWeb, child: Screen(back: true, title: 'Wake-up alarm', line: 'It stops when you have done your reps. Not before.', wide: 620, children: [
       Panel(
         color: a.on ? C.coral : C.blush, round: 90, pad: const EdgeInsets.fromLTRB(22, 20, 34, 20),
         child: Row(children: [
@@ -403,12 +407,23 @@ class AlarmPage extends StatelessWidget {
         ]),
       ),
       const Trouble(),
+      if (a.on && onAndroid) const Permits(),
       const H('Days'), Pick([for (var d = 1; d <= 7; d++) (d, weekdays[d - 1].substring(0, 3))], on: a.days.contains, tap: (d) => put(() => a.days.contains(d) ? a.days.remove(d) : a.days.add(d))),
       const H('To turn it off'), Pick(const [('pushup', 'Push-ups'), ('squat', 'Squats')], on: (v) => v == a.move, tap: (v) => put(() => a.move = v)),
       Dial('How many', a.reps.toDouble(), 5, 30, (v) => put(() => a.reps = v.round())), const SizedBox(height: 20),
       Go('Try it now', () => context.push('/ring'), quiet: true),
       const H('So that it works'),
-      Points([if (phone) 'Allow notifications. A closed app can only send you one; tap it to open the counter.' else 'Keep this page open overnight. The screen stays on, because Deltoid cannot ring when it is closed.', 'Plug the phone in and turn the volume up.', 'Lean the phone against a wall, facing the floor space you will use.', 'Need to be somewhere important? Set a normal alarm too.']),
+      Points([
+        if (onAndroid) ...[
+          'It rings with Deltoid closed, and again every minute for half an hour. Tap it to start your reps.',
+          'It uses the alarm volume, so a silent phone still rings. Turn that volume up.',
+          'Some phones stop closed apps, often Xiaomi, Vivo, Oppo and Realme. In the phone’s settings, let Deltoid start by itself and use the battery freely.',
+        ] else ...[
+          if (kIsWeb) 'Keep this page open overnight. The screen stays on, because Deltoid cannot ring when it is closed.' else 'Allow notifications. A closed app can only send you one; tap it to open the counter.',
+          'Plug the phone in and turn the volume up.',
+        ],
+        'Lean the phone against a wall, facing the floor space you will use.', 'Need to be somewhere important? Set a normal alarm too.',
+      ]),
     ]));
   }
 }

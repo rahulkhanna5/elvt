@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:deltoid/app.dart';
-import 'package:deltoid/athlete/count.dart';
+import 'package:deltoid/athlete/watch.dart';
 import 'package:deltoid/logic/reps.dart';
 import 'package:deltoid/pose/pose.dart';
 import 'package:deltoid/store/store.dart';
@@ -116,31 +116,99 @@ void main() {
     expect(leaving, allOf(contains('Deltoid'), contains('mailto:'), contains('id="stays"')));
   });
 
-  testWidgets('an Android screen stays on for a set alarm, and may sleep again after', (t) async {
-    final asked = <Object?>[], phone = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    const line = MethodChannel('deltoid/alarm');
-    phone.setMockMethodCallHandler(line, (c) async => asked.add(c.arguments));
+  /// Plays the phone's side of one of our channels, and keeps what the app asked it.
+  List<MethodCall> phonePlays(String name, Object? Function(MethodCall c) answer) {
+    final heard = <MethodCall>[], line = MethodChannel(name), phone = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    phone.setMockMethodCallHandler(line, (c) async {
+      heard.add(c);
+      return answer(c);
+    });
     addTearDown(() => phone.setMockMethodCallHandler(line, null));
+    return heard;
+  }
+
+  testWidgets('Android is given the alarm to ring by itself, and told when it is done', (t) async {
+    final has = {'notes': false, 'exact': true, 'full': true, 'loud': true};
+    final heard = phonePlays('deltoid/alarm', (c) => c.method == 'check' ? has : null);
+    Map last() => heard.lastWhere((c) => c.method == 'set').arguments as Map;
     final s = await fresh()
       ..enterSample('aarav');
-    s.mine.alarm.on = false;
-    await show(t, s, '/alarm');
-    expect(asked, isEmpty);
+    s.mine.alarm
+      ..on = false
+      ..hour = 5
+      ..minute = 40
+      ..move = 'squat'
+      ..reps = 10;
+    final router = await show(t, s, '/alarm');
+    expect(last()['on'], false);
     await t.tap(find.byType(Switch));
     await settle(t);
-    expect(asked, [true]);
-    // Only browsers set this. The page must pass it on, or someone oversleeps.
-    trouble.value = 'This browser will not keep the screen on.';
-    await settle(t);
-    expect(find.text(trouble.value), findsOneWidget);
-    trouble.value = '';
-    final router = GoRouter.of(t.element(find.byType(Scaffold).first));
+    expect(last(), {'on': true, 'hour': 5, 'minute': 40, 'days': s.mine.alarm.days.toList()..sort(), 'done': false, 'task': '10 squats'});
+    expect(heard.where((c) => c.method == 'awake'), isEmpty, reason: 'the phone rings by itself, so the screen may sleep');
+
+    expect(find.text('One more step'), findsOneWidget);
+    await press(t, find.text('Let it make a sound'));
+    expect(heard.last.method, 'allow');
+    expect(heard.last.arguments, 'notes');
+    final sets = heard.where((c) => c.method == 'set').length;
     router.go('/ring');
     await settle(t);
-    expect(asked.last, true, reason: 'still on while it rings');
+    expect(heard.lastWhere((c) => c.method == 'awake').arguments, true, reason: 'the screen stays on while it rings');
     router.go('/today');
     await settle(t);
-    expect(asked.last, false);
+    expect(heard.lastWhere((c) => c.method == 'awake').arguments, false);
+    expect(heard.where((c) => c.method == 'set').length, sets, reason: 'nothing changed, so nothing is sent');
+    s.mine.alarm.lastDay = dayKey(s.now);
+    s.changed();
+    await settle(t);
+    expect(last()['done'], true);
+    await s.leave();
+    await settle(t);
+    expect(last()['on'], false, reason: 'logging out takes the alarm with it');
+  });
+
+  testWidgets('a watch fills in the check-in, and nothing is saved before Save', (t) async {
+    phonePlays('deltoid/health', (c) => c.method == 'read' ? {'sleep': 6.4, 'steps': 11240, 'pulse': 52, 'runs': []} : 'ok');
+    final s = await fresh()
+      ..enterSample('aarav');
+    s.mine.checks.clear();
+    await show(t, s, '/checkin', size: const Size(360, 1700));
+    await settle(t);
+    expect(find.textContaining('Your watch filled in sleep, steps, pulse'), findsOneWidget);
+    expect(s.mine.checks, isEmpty);
+    await t.tap(find.text('Save'));
+    await settle(t);
+    final c = s.mine.checks.single;
+    expect((c.sleep, c.steps, c.pulse), (6.5, 11240, 52));
+  });
+
+  testWidgets('a run from a watch is logged once, with its own time', (t) async {
+    final s = await fresh()
+      ..enterSample('aarav');
+    s.mine.runs.clear();
+    final at = DateTime.fromMillisecondsSinceEpoch(s.now.subtract(const Duration(hours: 5)).millisecondsSinceEpoch);
+    final heard = phonePlays('deltoid/health', (c) => switch (c.method) { 'state' => 'ask', 'ask' => 'ok', _ => {'runs': [{'at': at.millisecondsSinceEpoch, 'km': 6.02, 'seconds': 2110, 'walk': false}]} });
+    await show(t, s, '/train/run', size: const Size(360, 1700));
+    await settle(t);
+    expect(heard.map((c) => c.method), ['state'], reason: 'nothing is read before they say yes');
+    await t.tap(find.text('Fill in from your watch'));
+    await settle(t);
+    await t.tap(find.textContaining(' km run'));
+    await settle(t);
+    await t.tap(find.text('Save run'));
+    await settle(t);
+    final r = s.mine.runs.single;
+    expect((r.km, r.seconds, r.at), (6.0, 2110, at));
+    expect(newRuns([WatchRun(at, 6.02, 2110, false)], s.mine.runs), isEmpty);
+  });
+
+  test('watch runs: copies, ones already typed in, and odd ones are left out', () {
+    final at = DateTime(2026, 3, 4, 6), day = DateTime(2026, 3, 4, 21);
+    WatchRun run(DateTime at, double km, [int seconds = 1800]) => WatchRun(at, km, seconds, false);
+    expect(newRuns([run(at, 5), run(at.add(const Duration(minutes: 2)), 5.1)], []).length, 1, reason: 'two apps saved the same run');
+    expect(newRuns([run(at, 5)], [Run(day, 5.2, 1790, 'Easy')]), isEmpty, reason: 'typed in that evening');
+    expect(newRuns([run(at, 5)], [Run(day, 10, 3600, 'Easy')]).length, 1, reason: 'a different run that day');
+    expect(newRuns([run(at, .1), run(at, 5, 20)], []), isEmpty);
   });
 
   testWidgets('logging a session compares with last time and saves', (t) async {

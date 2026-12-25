@@ -1,0 +1,295 @@
+"""Uses the real Android app on a phone or emulator, the way a person would, with the made-up sample account.
+
+Needs: pip install uiautomator2, and one phone or emulator that allows `adb root` (it changes the clock).
+Run:   python3 tool/phone_test.py path/to/app-release.apk results/
+"""
+import datetime as dt, pathlib, re, subprocess, sys, time
+
+import uiautomator2
+
+APK, OUT = sys.argv[1], pathlib.Path(sys.argv[2])
+APP = 'com.deltoid.deltoid'
+OUT.mkdir(parents=True, exist_ok=True)
+report, shots = [], 0
+
+
+def adb(*a, t=90):
+    return subprocess.run(['adb', *a], capture_output=True, text=True, timeout=t).stdout
+
+
+def sh(cmd, t=90):
+    return adb('shell', cmd, t=t)
+
+
+def until(f, secs, every=1.0):
+    end = time.time() + secs
+    while time.time() < end:
+        try:
+            if r := f():
+                return r
+        except Exception as e:  # the phone may be restarting its test helper
+            print('  ', type(e).__name__, str(e)[:120])
+        time.sleep(every)
+    return False
+
+
+def note(ok, what, more=''):
+    report.append(f"{'PASS' if ok else 'FAIL'}  {what}{'  ' + str(more) if more else ''}")
+    print(report[-1], flush=True)
+    return ok
+
+
+def snap(name):
+    global shots
+    shots += 1
+    (OUT / f'{shots:02d}-{name}.png').write_bytes(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout)
+
+
+class Phone:
+    def __init__(self):
+        self.d = uiautomator2.connect()
+        self.d.settings['wait_timeout'] = 1
+
+    def seen(self):
+        """What a screen reader would find: (words, middle x, middle y, on or off)."""
+        out = []
+        for m in re.finditer(r'<node [^>]*>', self.d.dump_hierarchy()):
+            a = dict(re.findall(r'([\w-]+)="([^"]*)"', m[0]))
+            x1, y1, x2, y2 = map(int, re.findall(r'\d+', a['bounds']))
+            out.append((f"{a.get('text', '')} {a.get('content-desc', '')}".replace('&#10;', ' ').replace('&amp;', '&').strip(), (x1 + x2) // 2, (y1 + y2) // 2, a.get('checked'), a.get('checkable')))
+        return out
+
+    def find(self, words, secs=12):
+        return until(lambda: next((n for n in self.seen() if re.search(words, n[0])), None), secs)
+
+    def tap(self, words, secs=12):
+        for _ in range(5):  # scrolls down when it is not on the screen yet
+            if n := self.find(words, secs):
+                if n[2] < height - 40:
+                    sh(f'input tap {n[1]} {n[2]}')
+                    time.sleep(1.5)
+                    return n
+            sh(f'input swipe {width // 2} {height * 3 // 4} {width // 2} {height // 3} 400')
+            secs = 3
+        return None
+
+
+def start(route):
+    """Opens the app at a page. Android forgets a stopped app's alarms, so never use this while one is set."""
+    sh(f'am force-stop {APP}')
+    sh(f'am start -W -n {APP}/.MainActivity --es route "{route}"')
+    time.sleep(3)
+
+
+def clock(when):
+    sh('settings put global auto_time 0')
+    sh(f"date {when:%m%d%H%M%Y.%S}")
+    time.sleep(1)
+
+
+def running():
+    return sh(f'pidof {APP}').strip()
+
+
+def close():
+    """Leaves the app and lets Android close it, as it does with apps nobody is using."""
+    sh('input keyevent KEYCODE_HOME')
+    return until(lambda: (sh(f'am kill {APP}'), not running())[1], 60, 3)
+
+
+def ringing():
+    """On the screen, or as a notification that sounds."""
+    n = sh('dumpsys notification --noredact')
+    return bool(re.search(rf'NotificationRecord\([^\n]*pkg={APP}', n))
+
+
+def sounding():
+    uid = re.search(r'(?:userId|appId)=(\d+)', sh(f'dumpsys package {APP}'))
+    audio = sh('dumpsys audio')
+    return any('state:started' in l and 'USAGE_ALARM' in l for l in audio.splitlines()), uid and uid[1]
+
+
+def awake():
+    return 'mWakefulness=Awake' in sh('dumpsys power')
+
+
+def front():
+    return APP in ''.join(l for l in sh('dumpsys activity activities').splitlines() if 'ResumedActivity' in l)
+
+
+def planned():
+    return re.findall(rf'{APP}.*?triggerTime=([\d-]+ [\d:]+)', sh('dumpsys alarm'), re.S)[:1] or [l.strip() for l in sh('dumpsys alarm').splitlines() if 'Next wake from idle' in l or 'Next alarm clock' in l]
+
+
+def part(f):
+    print(f'\n== {f.__doc__}', flush=True)
+    try:
+        f()
+    except Exception as e:
+        note(False, f.__doc__, f'{type(e).__name__}: {e}')
+        snap('error')
+
+
+# ---------------------------------------------------------------- the checks
+
+def opens():
+    """Opens, and a sample person can look around"""
+    start('/login')
+    note(phone.tap('Aarav', 40), 'the login page opens')
+    note(phone.find('Hello, Aarav', 20), 'the sample athlete gets in')
+    snap('today')
+    start('/premium')
+    note(phone.find('Preview Premium, no payment', 20) and not phone.find('Start Premium', 2), 'Premium is a free preview, with nothing to buy')
+    snap('premium')
+
+
+def camera():
+    """The camera counter runs in the finished app"""
+    sh('logcat -c')
+    start('/count?move=squat')
+    note(phone.tap('Start the camera', 20), 'the counter page opens')
+    note(phone.tap('(?i)while using the app', 15), 'Android asks before the camera is used')
+    note(phone.find('Looking for you|Stand|Step|back|whole', 40), 'it is watching for a person')
+    time.sleep(6)
+    snap('camera')
+    note(running() and front(), 'it is still running')
+    log = adb('logcat', '-d')
+    note('FATAL EXCEPTION' not in log, 'nothing crashed')
+    blocked = [l for l in log.splitlines() if 'cct' in l.lower()]
+    (OUT / 'usage-reports.txt').write_text('\n'.join(blocked) or 'No line about usage reports at all.')
+    note(not [l for l in log.splitlines() if 'Making request to' in l or 'firebaselogging' in l], 'no usage report is sent to Google', f'{len(blocked)} lines about it')
+
+
+def permits():
+    """The alarm page says what the phone must allow"""
+    start('/alarm')
+    note(phone.find('Wake-up alarm', 20), 'the alarm page opens')
+    switch = until(lambda: next((n for n in phone.seen() if n[4] == 'true'), None), 10)
+    if switch[3] != 'true':
+        sh(f'input tap {switch[1]} {switch[2]}')
+    time.sleep(2)
+    note(phone.find('more step', 10), 'it lists what is missing')
+    snap('alarm-needs')
+    note(phone.tap('Let it make a sound', 5), 'asking for notifications')
+    note(phone.tap('^Allow', 10), 'Android shows its own question')
+    note(phone.tap('Let it ring on time', 5), 'asking for alarms')
+    time.sleep(2)
+    snap('android-settings')
+    page = ' '.join(n[0] for n in phone.seen())
+    note(re.search('(?i)alarms? (&|and) reminders', page), 'the right settings page opens')
+    if s := next((n for n in phone.seen() if n[4] == 'true'), None):
+        sh(f'input tap {s[1]} {s[2]}')
+    time.sleep(1)
+    sh('input keyevent KEYCODE_BACK')
+    time.sleep(2)
+    if not phone.find('Wake-up alarm', 5):
+        sh(f'am start -n {APP}/.MainActivity')
+    sh(f'appops set {APP} USE_FULL_SCREEN_INTENT allow')
+    time.sleep(2)
+    snap('alarm-ready')
+    note(not phone.find('Let it (make|ring)', 3), 'the list empties once allowed')
+
+
+def closed():
+    """The alarm rings when the app is closed and the phone is asleep"""
+    note(close(), 'Android closed the app')
+    clock(day)
+    sh('input keyevent KEYCODE_SLEEP')
+    time.sleep(3)
+    note(not awake() and not running(), 'the screen is off and the app is not running', f'{sh("date").strip()}, next alarm {planned()}')
+    note(until(lambda: ringing() or front(), 50), 'it rang by itself', sh('date').strip())
+    note(until(awake, 10), 'it woke the screen')
+    note(until(lambda: sounding()[0], 15), 'it makes a sound on the alarm volume')
+    time.sleep(4)
+    snap('ringing')
+    note(front(), 'it opened on the lock screen')
+
+
+def again():
+    """Leaving does not stop it"""
+    sh('input keyevent KEYCODE_HOME')
+    note(until(lambda: not front(), 10), 'left the app')
+    note(until(ringing, 80, 2), 'it rang again within a minute', sh('date').strip())
+    snap('ringing-again')
+
+
+def reps():
+    """Only the reps stop it"""
+    sh(f'am start -n {APP}/.MainActivity')
+    note(phone.tap('No camera', 20), 'the reps page is there')
+    for _ in range(30):
+        if not (n := phone.find('Tap once for each rep', 3)):
+            break
+        sh(f'input tap {n[1]} {n[2]}')
+        time.sleep(1.2)
+    note(phone.find('Good morning', 10), 'the reps are done')
+    snap('done')
+    time.sleep(3)
+    note(not ringing() and not sounding()[0], 'it is quiet')
+    note(close(), 'closed again')
+    time.sleep(70)
+    note(not ringing() and not front(), 'and it stays quiet', f'next alarm {planned()}')
+
+
+def restart():
+    """It still rings after a restart, without opening the app"""
+    global phone
+    adb('reboot')
+    time.sleep(15)
+    adb('wait-for-device', t=240)
+    until(lambda: sh('getprop sys.boot_completed').strip() == '1', 240, 3)
+    adb('root')
+    time.sleep(5)
+    adb('wait-for-device')
+    time.sleep(25)  # Android tells apps about the restart a little later
+    note(not front(), 'restarted, and the app was not opened')
+    clock(day + dt.timedelta(days=1))
+    sh('input keyevent KEYCODE_SLEEP')
+    note(until(lambda: ringing() or front(), 60), 'it rang', sh('date').strip())
+    time.sleep(5)
+    snap('ringing-after-restart')
+    phone = Phone()
+
+
+def watch():
+    """Health Connect asks, and gives what was allowed"""
+    start('/checkin')
+    note(phone.tap('Fill in from your watch', 20), 'the check-in offers it')
+    time.sleep(4)
+    snap('health-connect')
+    page = ' '.join(n[0] for n in phone.seen())
+    note(all(re.search(w, page, re.I) for w in ['sleep']) and 'Deltoid' in page, 'Android shows what Deltoid wants to read')
+    phone.tap('(?i)allow all', 5)
+    phone.tap('^Allow$', 5)
+    note(phone.find('Your watch (has shared nothing new|filled in)', 20), 'back in Deltoid, it looked')
+    snap('checkin')
+    start('/me')
+    note(phone.tap('Watch and health apps', 15), 'the profile has a way back to these settings')
+    time.sleep(3)
+    snap('health-settings')
+
+
+adb('root')
+time.sleep(4)
+adb('wait-for-device')
+sh('cmd alarm set-timezone Asia/Kolkata')
+sh('settings put system screen_off_timeout 600000')
+adb('uninstall', APP)
+print(adb('install', '-r', APK, t=300))
+width, height = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
+phone = Phone()
+# The sample alarm is at 6:00 on weekdays. A Tuesday, so the day after a restart is a weekday too.
+day = dt.datetime.now().replace(hour=5, minute=59, second=40, microsecond=0) + dt.timedelta(days=1)
+while day.weekday() != 1:
+    day += dt.timedelta(days=1)
+
+for f in (opens, camera, permits, closed, again, reps, restart, watch):
+    part(f)
+
+crash = [l for l in adb('logcat', '-d').splitlines() if 'FATAL EXCEPTION' in l or (' E AndroidRuntime' in l)]
+note(not [l for l in crash if APP in l], 'no crash at any time')
+(OUT / 'crashes.txt').write_text('\n'.join(crash[:200]))
+bad = sum(r.startswith('FAIL') for r in report)
+(OUT / 'report.txt').write_text('\n'.join(report) + f'\n\n{len(report) - bad} passed, {bad} failed\n')
+print(f'\n{len(report) - bad} passed, {bad} failed')
+sys.exit(1 if bad else 0)

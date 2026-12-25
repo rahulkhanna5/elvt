@@ -4,9 +4,12 @@
 import { createServer } from 'node:http';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { database } from './setup.mjs';
+import { shops } from './shops.mjs';
 
 const db = await database(), secret = randomBytes(32), people = new Map(), refresh = new Map(), files = new Map(), mail = new Map();
 let away = false; // pretends the connection is gone
+let open = null; // the pretend payment shops, closed until a test opens them
+const till = shops(async (q, p) => (await db.query(q, p)).rows, async (req) => who({ headers: { authorization: req.headers.get('authorization') ?? '' } }));
 
 const b64 = (x) => Buffer.from(x).toString('base64url');
 const sign = (x) => createHmac('sha256', secret).update(x).digest('base64url');
@@ -147,6 +150,8 @@ const server = createServer(async (req, res) => {
     const raw = Buffer.concat(chunks), url = new URL(req.url, 'http://x'), [, area, , ...path] = url.pathname.split('/');
     if (area === 'test') {
       if (url.pathname === '/test/away') return send(200, (away = raw.toString() === 'yes'));
+      if (url.pathname === '/test/shop') return send(200, (open = raw.toString() === 'open' ? till : null) && true);
+      if (url.pathname === '/test/pay') return send(200, till.pay(raw.toString()));
       if (url.pathname === '/test/mail') return send(200, mail.get(raw.toString()) ?? null);
       return send(200, (await db.query(raw.toString())).rows);
     }
@@ -154,6 +159,11 @@ const server = createServer(async (req, res) => {
     const json = () => (raw.length ? JSON.parse(raw) : {});
     if (area === 'auth') return send(200, (await auth[path[0]](json(), url, who(req))) ?? {});
     if (area === 'rest') return send(req.method === 'POST' && path[0] === 'rpc' ? 200 : 204, await rest(req, url, path, json(), who(req)));
+    if (area === 'functions') {
+      if (!open) return send(404, { code: 'NOT_FOUND', message: 'Requested function was not found' });
+      const r = await open.serve(new Request(url, { method: req.method, headers: { authorization: req.headers.authorization ?? '' }, body: raw }));
+      return send(r.status, await r.json());
+    }
     if (area === 'storage') return send(200, await storage(req, path, raw, who(req)));
     send(404, { message: 'No such page' });
   } catch (e) {

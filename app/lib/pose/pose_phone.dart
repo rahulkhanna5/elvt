@@ -8,10 +8,10 @@ import '../logic/reps.dart';
 import 'pose.dart';
 
 /// iPhone and iPad use Apple's own body tracking, written in ios/Runner/PoseCamera.swift.
-/// Android has no camera counter yet, so the app offers tap counting there.
-PoseSource? camera() => Platform.isIOS ? _ApplePose() : null;
+/// Android uses the same model as the website, in PoseCamera.kt.
+PoseSource? camera() => Platform.isIOS || Platform.isAndroid ? _PhonePose() : null;
 
-class _ApplePose implements PoseSource {
+class _PhonePose implements PoseSource {
   static const _call = MethodChannel('deltoid/camera'), _frames = EventChannel('deltoid/pose');
   StreamSubscription? _sub;
 
@@ -35,5 +35,5 @@ class _ApplePose implements PoseSource {
   }
 
   @override
-  Widget get view => const UiKitView(viewType: 'deltoid/camera');
+  Widget get view => Platform.isIOS ? const UiKitView(viewType: 'deltoid/camera') : const AndroidView(viewType: 'deltoid/camera');
 }

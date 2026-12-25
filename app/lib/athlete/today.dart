@@ -7,6 +7,8 @@ import '../start.dart' show Dial;
 import '../store/store.dart';
 import '../ui/figure_view.dart';
 import '../ui/kit.dart';
+import 'bell_phone.dart' show onAndroid;
+import 'watch.dart';
 
 class Today extends StatelessWidget {
   const Today({super.key});
@@ -84,6 +86,16 @@ class _CheckInPageState extends State<CheckInPage> {
   int sore = 2, energy = 3;
   double? kg;
   bool more = false;
+  String filled = '';
+
+  void _fill(WatchData w) => setState(() {
+        final got = [if (w.sleep != null) 'sleep', if (w.steps != null) 'steps', if (w.pulse != null) 'pulse'];
+        if (w.sleep != null) sleep = (w.sleep!.clamp(0, 12) * 2).round() / 2;
+        if (w.steps != null) steps = w.steps!.clamp(0, 30000).toDouble();
+        if (w.pulse != null) pulse = w.pulse!.clamp(0, 110).toDouble();
+        more = more || w.steps != null || w.pulse != null;
+        filled = got.isEmpty ? 'Your watch has shared nothing new yet.' : 'Your watch filled in ${got.join(', ')}. Change what looks wrong.';
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +117,7 @@ class _CheckInPageState extends State<CheckInPage> {
       }, full: true),
       children: [
         Panel(child: Row(children: [Stretch('${now.ready}', size: 54, up: now.ready >= 75), const SizedBox(width: 18), Expanded(child: Text(now.word, style: T.h2))])),
+        FromWatch(_fill), if (filled.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(filled, style: T.small)),
         Dial('Sleep', sleep, 0, 12, (v) => setState(() => sleep = v), unit: 'hours', step: .5),
         const H('Energy', top: 20), _Five(energy, const ['Flat', 'Low', 'Okay', 'Good', 'Great'], (v) => setState(() => energy = v)),
         const H('Soreness', top: 24), _Five(sore, const ['None', 'A little', 'Some', 'A lot', 'Very sore'], (v) => setState(() => sore = v)),
@@ -113,7 +126,7 @@ class _CheckInPageState extends State<CheckInPage> {
           Dial('Weight', kg!, 35, 180, (v) => setState(() => kg = v), unit: 'kg', step: .1),
           Dial('Steps yesterday', steps, 0, 30000, (v) => setState(() => steps = v), step: 500),
           Dial('Resting pulse', pulse, 0, 110, (v) => setState(() => pulse = v), unit: 'beats'),
-          Text('Watch and health app sync comes later. For now, type what your watch says.', style: T.small),
+          if (!onAndroid) Text('In the Android app, a watch can fill these in. Here, type what it says.', style: T.small),
         ],
         const SizedBox(height: 20), LessonHint(now.ready < 50 ? 'rest' : 'log'),
       ],

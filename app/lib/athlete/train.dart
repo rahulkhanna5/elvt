@@ -13,6 +13,7 @@ import '../store/store.dart';
 import '../ui/figure_view.dart';
 import '../ui/kit.dart';
 import '../ui/visuals.dart';
+import 'watch.dart';
 
 String bestText(Best b) => b.unit == 'time' ? clock(b.value) : '${num1(b.value)} ${b.unit}';
 
@@ -292,6 +293,15 @@ class _RunPageState extends State<RunPage> {
   double km = 5;
   String kind = 'Easy';
   final time = TextEditingController(text: '30:00');
+  List<WatchRun> watch = const [];
+  WatchRun? from; // the watch run being logged
+
+  void _use(WatchRun r) => setState(() {
+        from = r;
+        km = (r.km * 10).round() / 10;
+        time.text = clock(r.seconds.toDouble());
+        if (r.walk) kind = 'Walk';
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -301,11 +311,14 @@ class _RunPageState extends State<RunPage> {
     return Screen(
       back: true, title: 'Log a run', wide: 620,
       foot: Go('Save run', sec == null || sec == 0 ? null : () {
-        s.addRun(double.parse(km.toStringAsFixed(1)), sec, kind);
+        s.addRun(double.parse(km.toStringAsFixed(1)), sec, kind, from?.at);
         say(context, 'Saved. ${num1(km)} km at ${clock(pace)} per km.');
         context.canPop() ? context.pop() : context.go('/train');
       }, full: true),
       children: [
+        FromWatch((w) => setState(() => watch = w.runs)),
+        for (final r in newRuns(watch, runs).take(4)) Row1('${num1(r.km)} km ${r.walk ? 'walk' : 'run'}, ${when(r.at, s.now)}', line: from == r ? 'Filled in below. Pick the kind and save' : 'From your watch. Tap to fill it in', lead: Icon(from == r ? Icons.check_rounded : Icons.watch_outlined), onTap: () => _use(r)),
+        if (watch.isNotEmpty) const SizedBox(height: 16),
         Pick.words(const ['Easy', 'Long', 'Hard', 'Race', 'Walk'], kind, (v) => setState(() => kind = v)),
         Dial('Distance', km, .4, 45, (v) => setState(() => km = v), unit: 'km', step: .1), const SizedBox(height: 16),
         TextField(controller: time, keyboardType: TextInputType.datetime, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: 'Time, like 27:35 or 1:45:00', errorText: sec == null ? 'Use minutes:seconds' : null)),

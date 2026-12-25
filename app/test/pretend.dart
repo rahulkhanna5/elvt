@@ -49,6 +49,8 @@ class Pretend implements Server {
   @override
   Future<dynamic> run(String function, [Row args = const {}]) async => null;
   @override
+  Future<Map> pay(Row ask) async => throw const Closed();
+  @override
   Future<void> add(String table, Row row) async => saved.add(table);
   @override
   Future<void> put(String table, List<Row> rows, List<String> keys, {bool keep = false}) async => saved.add(table);

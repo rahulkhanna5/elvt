@@ -1,9 +1,13 @@
 import '../logic/nutrition.dart';
 import '../start.dart';
+import '../store/server.dart' show Refused;
 import '../store/store.dart';
 import '../ui/kit.dart';
 import '../ui/visuals.dart';
+import 'bell_phone.dart' show onAndroid;
+import 'pay_none.dart' if (dart.library.js_interop) 'pay_web.dart' if (dart.library.io) 'pay_phone.dart' as pay;
 import 'people.dart' show limitSheet;
+import 'watch.dart';
 
 class Me extends StatelessWidget {
   const Me({super.key});
@@ -29,6 +33,7 @@ class Me extends StatelessWidget {
       }),
       if (p.role == 'athlete') Row1(p.premium ? 'Premium is on' : s.plus ? 'Premium preview is on' : 'Premium', line: 'Weekly food plan, reports, open chat', lead: const Icon(Icons.star_outline_rounded), onTap: () => context.push('/premium')),
       if (p.isTrainer) Row1('Community', line: 'Answer questions, share what works', lead: const Icon(Icons.group_outlined), onTap: () => context.push('/people')),
+      if (onAndroid && trains) Row1('Watch and health apps', line: 'See or change what Deltoid can read', lead: const Icon(Icons.watch_outlined), onTap: manageWatch),
       Row1('Feed limit', line: j.feedLimit == 0 ? 'No limit' : '${j.feedLimit} minutes a day', lead: const Icon(Icons.timer_outlined), onTap: () => limitSheet(context)),
       Row1('Community rules', lead: const Icon(Icons.shield_outlined), onTap: () => context.push('/rules')),
       Row1('Privacy policy', line: 'What we save and who sees it', lead: const Icon(Icons.lock_outline_rounded), onTap: () => openPage(context, '/privacy')),
@@ -141,21 +146,76 @@ class _EditMeState extends State<EditMe> {
   }
 }
 
-class Premium extends StatelessWidget {
+class Premium extends StatefulWidget {
   const Premium({super.key});
   static const price = 299;
   @override
+  State<Premium> createState() => _PremiumState();
+}
+
+class _PremiumState extends State<Premium> {
+  late final s = context.readStore;
+  String? price; // what Google Play charges here
+  bool busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (s.real) _look();
+  }
+
+  Future<void> _look() async {
+    await s.lookAtShop();
+    if (s.shop[pay.till] != true) return;
+    try {
+      if (s.me?.premium != true) await pay.catchUp(s);
+      price = await pay.price();
+    } catch (_) {} // no Google Play here. The page then offers nothing to buy.
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _do(Future<String?> Function() f, String done) async {
+    if (busy) return;
+    setState(() => busy = true);
+    String? wrong;
+    try {
+      wrong = await f();
+      if (wrong == null) await s.paid();
+    } on Refused catch (e) {
+      wrong = e.say;
+    } catch (_) {
+      wrong = 'That did not work. Try again in a minute.';
+    }
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (wrong != '') say(context, wrong ?? done);
+  }
+
+  Future<void> _stop() async {
+    if (s.shop['mine']['via'] == 'google') return openPage(context, 'https://play.google.com/store/account/subscriptions?sku=premium&package=com.deltoid.deltoid');
+    if (await sure(context, 'Stop renewing?', 'You keep Premium until the month you paid for ends. Nothing more is charged.', 'Stop renewing')) await _do(() => s.pay({'do': 'stop'}).then((_) => null), 'Renewing is off');
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final s = context.store, p = s.me!;
-    return Screen(back: true, title: 'Premium', line: '₹$price a month. Stop any time.', wide: 760, foot: s.real && p.premium ? null : Go(s.plus ? 'Turn the preview off' : 'Preview Premium, no payment', () {
-      s.tryPlus(!s.plus);
-      say(context, s.plus ? 'Preview is on' : 'Preview is off');
-    }, full: true), children: [
+    final s = context.store, p = s.me!, mine = s.real ? s.shop['mine'] as Map? : null, paid = s.real && p.premium;
+    final open = s.real && !paid && s.shop[pay.till] == true && (pay.till == 'web' || price != null);
+    final month = '${price ?? '₹${Premium.price}'} a month';
+    final (foot, note) = paid
+        ? (mine?['renews'] == true ? Go(busy ? 'One moment' : 'Stop renewing', busy ? null : _stop, quiet: true, full: true) : null, mine == null ? 'Premium is on.' : '${mine['renews'] == true ? 'Renews' : 'Ends'} on ${dateText(DateTime.parse(mine['ends']).toLocal())}.')
+        : open
+            ? (Go(busy ? 'One moment' : 'Start Premium, $month', busy ? null : () => _do(() => pay.buy(s), 'Premium is on. Thank you.'), full: true), 'Renews every month until you stop it, here or in your account. After you stop, Premium stays on until the month you paid for ends.')
+            : (Go(s.plus ? 'Turn the preview off' : 'Preview Premium, no payment', () {
+                s.tryPlus(!s.plus);
+                say(context, s.plus ? 'Preview is on' : 'Preview is off');
+              }, full: true), 'Payments are not connected yet, so nothing is charged.${s.real ? ' The preview opens the food week and the report. Messages stay at 3 for each trainer until one coaches you.' : ''}');
+    return Screen(back: true, title: 'Premium', line: paid ? 'It is on.' : '$month. Stop any time.', wide: 760, foot: foot, children: [
       Cols(min: 300, gap: 40, runGap: 0, const [
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [H('Free, always', top: 8), Points(['The whole Learn library', 'Workout, run and food logging', 'Today’s and tomorrow’s meals', '3 messages to each trainer', 'Rep counting and the wake-up alarm'])]),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [H('With Premium', top: 8), Points(['A full week of meals and a shopping list', 'Weekly report on training, sleep and protein', 'Open chat with trainers and nutritionists', 'No ads, ever'])]),
       ]),
-      const SizedBox(height: 20), Text('Payments are not connected yet, so nothing is charged. ${s.real ? 'The preview opens the food week and the report. Messages stay at 3 for each trainer until one coaches you. ' : ''}A trainer you hire sets their own price.', style: T.small),
+      const SizedBox(height: 20), Text('$note A trainer you hire sets their own price.', style: T.small),
+      if (open) TextButton(onPressed: () => openPage(context, '/terms#premium'), child: const Text('Terms and refunds')),
     ]);
   }
 }

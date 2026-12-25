@@ -20,6 +20,11 @@ class Offline extends Refused {
   const Offline() : super('No connection. Check your internet and try again.');
 }
 
+/// The part that takes payments is not set up.
+class Closed extends Refused {
+  const Closed() : super('Payments are not switched on yet.');
+}
+
 /// Everything the app asks of a server. Tests use a pretend one.
 abstract class Server {
   /// The id of the signed-in person.
@@ -43,6 +48,8 @@ abstract class Server {
 
   Future<Row> load(List<String> parts);
   Future<dynamic> run(String function, [Row args = const {}]);
+  /// Asks the payment function on the server, in supabase/functions/pay.
+  Future<Map> pay(Row ask);
   Future<void> add(String table, Row row);
 
   /// Adds rows, or updates them when they exist. With [keep], rows that exist are left alone.
@@ -138,6 +145,8 @@ class Supabase implements Server {
   @override
   Future<dynamic> run(String function, [Row args = const {}]) => _ask(() async => await _c.rpc(function, params: args));
   @override
+  Future<Map> pay(Row ask) => _ask(() async => (await _c.functions.invoke('pay', body: ask)).data as Map);
+  @override
   Future<void> add(String table, Row row) => _ask(() => _c.from(table).insert(row));
   @override
   Future<void> put(String table, List<Row> rows, List<String> keys, {bool keep = false}) => _ask(() => _c.from(table).upsert(rows, onConflict: keys.join(','), ignoreDuplicates: keep));
@@ -217,6 +226,10 @@ class Supabase implements Server {
         'PGRST301' || 'PGRST303' || '502' || '503' || '504' || '57014' => const Offline(),
         _ => const Refused('That did not work. Try again in a minute.'),
       };
+    } on FunctionException catch (e) {
+      final d = e.details;
+      if (e.status == 404 && (d is! Map || d['error'] is! String || '${d['error']}'.startsWith('Payments'))) throw const Closed();
+      throw d is Map && d['error'] is String ? Refused(d['error']) : const Refused('That did not work. Try again in a minute.');
     } on StorageException catch (e) {
       throw Refused(e.statusCode == '413' ? 'That photo is too large. Try a smaller one.' : 'The photo did not go through.');
     } catch (_) {
