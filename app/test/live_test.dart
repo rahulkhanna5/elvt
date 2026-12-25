@@ -277,8 +277,10 @@ void main() {
     await until(() => a.bookings.isNotEmpty && int.tryParse(a.bookings.single.id) != null, 'the session booked');
     await see(coach);
     c.setBooking(c.bookings.single, 'booked');
-    await until(() => !c.waiting, 'saved');
-    await see(asha);
+    for (var i = 0; i < 40 && a.bookings.single.status != 'booked'; i++) {
+      await Future.delayed(const Duration(milliseconds: 50));
+      await see(asha);
+    }
     expect(a.bookings.single.status, 'booked');
 
     final tara = phones.last.s;

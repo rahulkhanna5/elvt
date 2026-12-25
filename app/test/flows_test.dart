@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:deltoid/app.dart';
+import 'package:deltoid/athlete/count.dart';
 import 'package:deltoid/logic/reps.dart';
 import 'package:deltoid/pose/pose.dart';
 import 'package:deltoid/store/store.dart';
@@ -101,6 +102,11 @@ void main() {
     await t.tap(find.byType(Switch));
     await settle(t);
     expect(asked, [true]);
+    // Only browsers set this. The page must pass it on, or someone oversleeps.
+    trouble.value = 'This browser will not keep the screen on.';
+    await settle(t);
+    expect(find.text(trouble.value), findsOneWidget);
+    trouble.value = '';
     final router = GoRouter.of(t.element(find.byType(Scaffold).first));
     router.go('/ring');
     await settle(t);

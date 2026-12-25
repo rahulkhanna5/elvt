@@ -13,6 +13,7 @@ import '../start.dart' show Dial;
 import '../store/store.dart';
 import '../ui/figure_view.dart';
 import '../ui/kit.dart';
+import 'bell_none.dart' if (dart.library.js_interop) 'bell_web.dart' as browser;
 
 /// Two sounds. Silent in tests.
 abstract final class Sound {
@@ -29,6 +30,7 @@ abstract final class Sound {
 
   static Future<void> ring() async {
     if (mute || _loop != null) return;
+    if (kIsWeb) return browser.ring();
     try {
       _loop = AudioPlayer();
       await _loop!.setReleaseMode(ReleaseMode.loop);
@@ -37,6 +39,7 @@ abstract final class Sound {
   }
 
   static void hush() {
+    browser.hush();
     _loop?.dispose();
     _loop = null;
   }
@@ -284,6 +287,14 @@ class _AlarmWatchState extends State<AlarmWatch> {
   void initState() {
     super.initState();
     _t = Timer.periodic(const Duration(seconds: 5), (_) => _look());
+    browser.ready(_wanted, (t) => trouble.value = t);
+  }
+
+  /// True when a tap should also get the browser ready to ring.
+  bool _wanted() {
+    if (!mounted) return false;
+    final s = context.readStore;
+    return s.me != null && (s.mine.alarm.on || const ['/alarm', '/ring'].contains(widget.router.state.uri.path));
   }
 
   void _look() {
@@ -307,7 +318,19 @@ void tellPhone(Alarm a) {
   const MethodChannel('deltoid/alarm').invokeMethod('set', {'on': a.on, 'hour': a.hour, 'minute': a.minute, 'days': a.days.toList()}).ignore();
 }
 
-/// Keeps an Android screen lit while this is showing. A sleeping phone cannot ring.
+/// What stands between a web alarm and a sound, in a plain sentence. Empty when nothing does.
+final trouble = ValueNotifier('');
+
+class Trouble extends StatelessWidget {
+  const Trouble({super.key});
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: trouble,
+        builder: (_, t, _) => t.isEmpty ? const SizedBox() : Padding(padding: const EdgeInsets.only(top: 14), child: Semantics(liveRegion: true, child: Panel(color: C.sky, child: Text(t, style: T.bold)))),
+      );
+}
+
+/// Keeps the screen lit while this is showing, on Android and in browsers. A sleeping phone cannot ring.
 class Awake extends StatefulWidget {
   final bool on;
   final Widget child;
@@ -324,6 +347,7 @@ class _AwakeState extends State<Awake> {
     if (on == _held) return;
     _held = on;
     _holding += on ? 1 : -1;
+    browser.awake(_holding > 0);
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) const MethodChannel('deltoid/alarm').invokeMethod('awake', _holding > 0).ignore();
   }
 
@@ -378,12 +402,13 @@ class AlarmPage extends StatelessWidget {
           const SizedBox(width: 14), Switch(value: a.on, onChanged: (v) => put(() => a.on = v)),
         ]),
       ),
+      const Trouble(),
       const H('Days'), Pick([for (var d = 1; d <= 7; d++) (d, weekdays[d - 1].substring(0, 3))], on: a.days.contains, tap: (d) => put(() => a.days.contains(d) ? a.days.remove(d) : a.days.add(d))),
       const H('To turn it off'), Pick(const [('pushup', 'Push-ups'), ('squat', 'Squats')], on: (v) => v == a.move, tap: (v) => put(() => a.move = v)),
       Dial('How many', a.reps.toDouble(), 5, 30, (v) => put(() => a.reps = v.round())), const SizedBox(height: 20),
       Go('Try it now', () => context.push('/ring'), quiet: true),
       const H('So that it works'),
-      Points([if (phone) 'Allow notifications. A closed app can only send you one; tap it to open the counter.' else kIsWeb ? 'Keep Deltoid open on this screen overnight. A closed tab cannot ring.' : 'Keep Deltoid open on this page overnight. The screen stays on, because a closed app cannot ring.', 'Plug the phone in and turn the volume up.', 'Lean the phone against a wall, facing the floor space you will use.', 'Need to be somewhere important? Set a normal alarm too.']),
+      Points([if (phone) 'Allow notifications. A closed app can only send you one; tap it to open the counter.' else 'Keep this page open overnight. The screen stays on, because Deltoid cannot ring when it is closed.', 'Plug the phone in and turn the volume up.', 'Lean the phone against a wall, facing the floor space you will use.', 'Need to be somewhere important? Set a normal alarm too.']),
     ]));
   }
 }
@@ -447,6 +472,7 @@ class _RingState extends State<Ring> {
       child: Awake(child: Screen(wide: 620, children: [
         Row(children: [const Icon(Icons.alarm_rounded, size: 30), const SizedBox(width: 10), Text(timeText(a.hour, a.minute), style: T.num(30)), const Spacer(), if (!real) TextButton(onPressed: () => context.canPop() ? context.pop() : context.go('/alarm'), child: const Text('End the test'))]), const SizedBox(height: 14),
         Text(via == null ? '${a.reps} ${move.name.toLowerCase()} to stop' : '${a.reps - reps} to go', style: T.hero), const SizedBox(height: 18),
+        const Trouble(),
         if (problem.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(problem, style: T.bold)),
         if (via == null) ...[
           Panel(color: C.coral, round: 100, child: FigureView(demoExercise(move), height: 230)), const SizedBox(height: 18),
