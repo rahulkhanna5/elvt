@@ -307,6 +307,48 @@ void tellPhone(Alarm a) {
   const MethodChannel('deltoid/alarm').invokeMethod('set', {'on': a.on, 'hour': a.hour, 'minute': a.minute, 'days': a.days.toList()}).ignore();
 }
 
+/// Keeps an Android screen lit while this is showing. A sleeping phone cannot ring.
+class Awake extends StatefulWidget {
+  final bool on;
+  final Widget child;
+  const Awake({super.key, this.on = true, required this.child});
+  @override
+  State<Awake> createState() => _AwakeState();
+}
+
+class _AwakeState extends State<Awake> {
+  static int _holding = 0; // the next page can start before this one ends
+  bool _held = false;
+
+  void _hold(bool on) {
+    if (on == _held) return;
+    _held = on;
+    _holding += on ? 1 : -1;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) const MethodChannel('deltoid/alarm').invokeMethod('awake', _holding > 0).ignore();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _hold(widget.on);
+  }
+
+  @override
+  void didUpdateWidget(Awake old) {
+    super.didUpdateWidget(old);
+    _hold(widget.on);
+  }
+
+  @override
+  void dispose() {
+    _hold(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class AlarmPage extends StatelessWidget {
   const AlarmPage({super.key});
   @override
@@ -320,7 +362,7 @@ class AlarmPage extends StatelessWidget {
     }
 
     final left = next?.difference(s.now);
-    return Screen(back: true, title: 'Wake-up alarm', line: 'It stops when you have done your reps. Not before.', wide: 620, children: [
+    return Awake(on: a.on, child: Screen(back: true, title: 'Wake-up alarm', line: 'It stops when you have done your reps. Not before.', wide: 620, children: [
       Panel(
         color: a.on ? C.coral : C.blush, round: 90, pad: const EdgeInsets.fromLTRB(22, 20, 34, 20),
         child: Row(children: [
@@ -341,8 +383,8 @@ class AlarmPage extends StatelessWidget {
       Dial('How many', a.reps.toDouble(), 5, 30, (v) => put(() => a.reps = v.round())), const SizedBox(height: 20),
       Go('Try it now', () => context.push('/ring'), quiet: true),
       const H('So that it works'),
-      Points([if (phone) 'Allow notifications. A closed app can only send you one; tap it to open the counter.' else 'Keep Deltoid open on this screen overnight. A closed tab cannot ring.', 'Plug the phone in and turn the volume up.', 'Lean the phone against a wall, facing the floor space you will use.', 'Need to be somewhere important? Set a normal alarm too.']),
-    ]);
+      Points([if (phone) 'Allow notifications. A closed app can only send you one; tap it to open the counter.' else kIsWeb ? 'Keep Deltoid open on this screen overnight. A closed tab cannot ring.' : 'Keep Deltoid open on this page overnight. The screen stays on, because a closed app cannot ring.', 'Plug the phone in and turn the volume up.', 'Lean the phone against a wall, facing the floor space you will use.', 'Need to be somewhere important? Set a normal alarm too.']),
+    ]));
   }
 }
 
@@ -402,7 +444,7 @@ class _RingState extends State<Ring> {
     }
     return PopScope(
       canPop: false,
-      child: Screen(wide: 620, children: [
+      child: Awake(child: Screen(wide: 620, children: [
         Row(children: [const Icon(Icons.alarm_rounded, size: 30), const SizedBox(width: 10), Text(timeText(a.hour, a.minute), style: T.num(30)), const Spacer(), if (!real) TextButton(onPressed: () => context.canPop() ? context.pop() : context.go('/alarm'), child: const Text('End the test'))]), const SizedBox(height: 14),
         Text(via == null ? '${a.reps} ${move.name.toLowerCase()} to stop' : '${a.reps - reps} to go', style: T.hero), const SizedBox(height: 18),
         if (problem.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(problem, style: T.bold)),
@@ -428,7 +470,7 @@ class _RingState extends State<Ring> {
           onTapUp: (_) => _let(), onTapCancel: _let,
           child: Semantics(button: true, label: 'Hurt or unwell? Turn the alarm off', onTap: () => _stop(skipped: true), excludeSemantics: true, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text('Hurt or unwell? Hold here for 6 seconds', style: T.bold)), Bar(held, height: 8, color: C.wine)])),
         ),
-      ]),
+      ])),
     );
   }
 

@@ -4,6 +4,7 @@ import 'package:deltoid/logic/reps.dart';
 import 'package:deltoid/pose/pose.dart';
 import 'package:deltoid/store/store.dart';
 import 'package:deltoid/ui/kit.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
 import 'pretend.dart';
@@ -85,6 +86,28 @@ void main() {
     final policy = File('web/privacy.html').readAsStringSync(), leaving = File('web/delete-account.html').readAsStringSync();
     expect(policy, allOf(contains('Privacy policy</h1>'), contains('href="/delete-account"')));
     expect(leaving, allOf(contains('Deltoid'), contains('mailto:'), contains('id="stays"')));
+  });
+
+  testWidgets('an Android screen stays on for a set alarm, and may sleep again after', (t) async {
+    final asked = <Object?>[], phone = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const line = MethodChannel('deltoid/alarm');
+    phone.setMockMethodCallHandler(line, (c) async => asked.add(c.arguments));
+    addTearDown(() => phone.setMockMethodCallHandler(line, null));
+    final s = await fresh()
+      ..enterSample('aarav');
+    s.mine.alarm.on = false;
+    await show(t, s, '/alarm');
+    expect(asked, isEmpty);
+    await t.tap(find.byType(Switch));
+    await settle(t);
+    expect(asked, [true]);
+    final router = GoRouter.of(t.element(find.byType(Scaffold).first));
+    router.go('/ring');
+    await settle(t);
+    expect(asked.last, true, reason: 'still on while it rings');
+    router.go('/today');
+    await settle(t);
+    expect(asked.last, false);
   });
 
   testWidgets('logging a session compares with last time and saves', (t) async {

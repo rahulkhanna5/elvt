@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phones cut this to their own shape. The mark stays inside the part that is never cut. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icon_back"/>
+    <foreground android:drawable="@drawable/icon_mark"/>
+    <monochrome android:drawable="@drawable/icon_mark"/>
+</adaptive-icon>

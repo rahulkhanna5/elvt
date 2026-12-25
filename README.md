@@ -40,6 +40,20 @@ The privacy policy (`/privacy`) and account-deletion page (`/delete-account`) ar
 
 `vercel.json` holds the settings. To publish on every push instead, give Vercel access to this repository on GitHub and connect it in the project's Git settings.
 
+## Make the Android app
+
+Needs Java 17 or later and Google's Android tools in `~/Library/Android/sdk`: platform tools, Android 36, build tools 36.0.0, NDK 28.2.13676358 and CMake 3.22.1. They take about 3.5 GB, and a build needs about 3 GB more.
+
+```bash
+cd app && flutter build apk --release --target-platform android-arm,android-arm64
+```
+
+The app file is `app/build/app/outputs/flutter-apk/app-release.apk`. Send it to an Android 7 phone or newer and open it there. It is signed with this computer's test key, so it is for trying out only. The Play Store needs its own signing key, and a phone must remove the test app before it takes the store one.
+
+Different on Android for now: reps are counted by tapping, not by the camera, and the alarm rings only while its page is open.
+
+If Gradle cannot download itself, one of GitHub's addresses may be unreachable from your network. Try again later or on another network.
+
 ## What is where
 
 | Folder | What it holds |
@@ -71,7 +85,7 @@ The second one signs up several people at once and has them train, chat, book an
 - Take the sample Admin off the login page.
 - Have a doctor, a dietitian and a qualified coach review the health content. Food values are approximate.
 - Add payments, and push notifications for the alarm when the app is closed.
-- Write a privacy policy and terms, and ask for consent at sign-up. The app stores health details.
+- Have a lawyer read the privacy policy, and write terms of use. The app stores health details.
 
 ## Credits
 
