@@ -45,10 +45,11 @@ export function payments(env: (name: string) => string | undefined, db: Db, ask:
     if (!/^sub_\w+$/.test(id)) throw new Say('That payment was not found.', 404);
     const s = await razorpay(`subscriptions/${id}`), owner = s.notes?.person;
     if (!uuid.test(owner ?? '') || s.plan_id !== plan || (person && owner !== person)) throw new Say('That payment belongs to another account.', 403);
-    let ends: number | null = s.current_end ? s.current_end * 1000 : null;
-    if (ends && s.status === 'active') ends += DAY; // time for the next payment to go through
+    // When a payment fails, Razorpay already gives the dates of the new, unpaid month. What was paid for ended when that one began.
+    const failed = ['pending', 'halted'].includes(s.status), last = failed ? s.current_start : s.current_end;
+    let ends: number | null = last && s.paid_count > 0 && !['created', 'authenticated'].includes(s.status) ? last * 1000 : null;
+    if (ends && ['active', 'pending'].includes(s.status)) ends += DAY; // time for the next payment to go through
     if (ends && s.status === 'cancelled' && s.ended_at) ends = Math.min(ends, s.ended_at * 1000);
-    if (['created', 'authenticated'].includes(s.status)) ends = null;
     return db.setPaid(id, owner, 'razorpay', s.status, ends && new Date(ends).toISOString(), renews && !over.includes(s.status));
   }
 
@@ -76,6 +77,7 @@ export function payments(env: (name: string) => string | undefined, db: Db, ask:
   async function play(path: string, method = 'GET') {
     if (!google) throw new Say('Payments are not switched on yet.', 404);
     const r = await ask(`https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${APP}/purchases/${path}`, { method, headers: { authorization: `Bearer ${await googlePass()}` } });
+    if (r.status === 410 && method === 'GET') return null;
     if (r.status === 400 || r.status === 404 || r.status === 410) throw new Say('Google does not know that purchase.', 404);
     if (!r.ok) {
       console.error('Google', r.status, await r.text());
@@ -86,7 +88,12 @@ export function payments(env: (name: string) => string | undefined, db: Db, ask:
 
   /** Reads one purchase at Google and records it. */
   async function readGoogle(token: string, person?: string) {
-    const s = await play(`subscriptionsv2/tokens/${encodeURIComponent(token)}`), owner = s.externalAccountIdentifiers?.obfuscatedExternalAccountId;
+    const s = await play(`subscriptionsv2/tokens/${encodeURIComponent(token)}`);
+    if (!s) { // long over, so Google has forgotten it
+      if (person && await db.has(token)) return db.setPaid(token, person, 'google', 'SUBSCRIPTION_STATE_EXPIRED', null, false);
+      throw new Say('Google does not know that purchase.', 404);
+    }
+    const owner = s.externalAccountIdentifiers?.obfuscatedExternalAccountId;
     const item = (s.lineItems ?? []).find((x: { productId: string }) => x.productId === PRODUCT);
     if (!item || !uuid.test(owner ?? '') || (person && owner !== person)) throw new Say('That purchase belongs to another account.', 403);
     const paid = ['ACTIVE', 'IN_GRACE_PERIOD', 'CANCELED'].includes(s.subscriptionState.replace('SUBSCRIPTION_STATE_', '')), ends = Date.parse(item.expiryTime);
@@ -115,10 +122,16 @@ export function payments(env: (name: string) => string | undefined, db: Db, ask:
       for (const s of await db.mine(person)) {
         if (over.includes(s.state) || (!s.renews && !atOnce)) continue;
         if (s.via === 'razorpay') {
-          if ((await razorpay(`subscriptions/${s.id}`)).status === 'created') continue; // never paid, and it runs out by itself
-          await razorpay(`subscriptions/${s.id}/cancel`, { cancel_at_cycle_end: atOnce ? 0 : 1 });
+          const { status, paid_count } = await razorpay(`subscriptions/${s.id}`);
+          // Razorpay refuses a second stop, and it can only wait for the end of a month that has been paid.
+          const stop = () => razorpay(`subscriptions/${s.id}/cancel`, { cancel_at_cycle_end: !atOnce && status === 'active' && paid_count > 0 });
+          if (status === 'created') await stop().catch(() => {}); // a payment page left open, which closes by itself within the hour
+          else if (!over.includes(status)) await stop();
           await readRazorpay(s.id, person, false);
-        } else if (s.renews) {
+        } else {
+          // Looked at first, because Google refuses to stop what has already stopped.
+          await readGoogle(s.id, person);
+          if (!(await db.mine(person)).find((x) => x.id === s.id)?.renews) continue;
           await play(`subscriptions/${PRODUCT}/tokens/${encodeURIComponent(s.id)}:cancel`, 'POST');
           await readGoogle(s.id, person);
         }

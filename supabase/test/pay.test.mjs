@@ -20,7 +20,7 @@ const hook = (event, sub, by = sign) => {
 const until = async (who) => (await sql('select premium_until u from public.accounts where person = $1', [id[who]]))[0].u;
 
 before(async () => {
-  for (const n of ['asha', 'bela', 'chand', 'dev']) [{ id: id[n] }] = await sql(`insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id`, [`${n}@example.test`, { name: n, path: 'coach', adult: true }]);
+  for (const n of ['asha', 'bela', 'chand', 'dev', 'esha', 'farid']) [{ id: id[n] }] = await sql(`insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id`, [`${n}@example.test`, { name: n, path: 'coach', adult: true }]);
 });
 
 test('switched off, nothing can be bought and nothing breaks', async () => {
@@ -106,6 +106,57 @@ test('deleting an account stops the payments first', async () => {
   await leave();
   assert.deepEqual(await sql('select 1 from public.subscriptions where person = $1', [id.dev]), []);
   assert.equal((await hook('subscription.charged', sub)).status, 200);
+});
+
+test('a failed renewal does not give a free month', async () => {
+  const { id: sub } = await as('esha', { do: 'start' });
+  shop.pay(sub);
+  await hook('subscription.charged', sub);
+  assert.ok(days(await until('esha')) > 29);
+  shop.fail(sub, 'pending', 0);
+  await hook('subscription.pending', sub);
+  assert.ok(days(await until('esha')) > 0 && days(await until('esha')) <= 1, 'one day for the payment to go through');
+  shop.fail(sub, 'pending', 2);
+  await hook('subscription.pending', sub);
+  assert.ok(days(await until('esha')) < 0);
+  shop.fail(sub, 'halted', 0);
+  await hook('subscription.halted', sub);
+  assert.ok(days(await until('esha')) <= 0);
+  assert.equal((await as('esha', { do: 'stop' })).status, 200, 'and it can still be stopped');
+  assert.equal(shop.subs.get(sub).status, 'cancelled');
+});
+
+test('approved but not charged yet is not paid', async () => {
+  const { id: sub } = await as('farid', { do: 'start' });
+  for (const status of ['authenticated', 'active']) {
+    Object.assign(shop.subs.get(sub), { status, current_end: Math.floor(Date.now() / 1000) + 30 * 86400 });
+    assert.equal((await as('farid', { do: 'check', id: sub })).until, null, status);
+  }
+  shop.subs.get(sub).status = 'authenticated';
+  assert.equal((await as('farid', { do: 'stop' })).status, 200);
+  assert.equal(shop.subs.get(sub).status, 'cancelled');
+});
+
+test('stopping works when the shop ended it and we never heard', async () => {
+  const { id: sub } = await as('farid', { do: 'start' });
+  shop.pay(sub);
+  await as('farid', { do: 'check', id: sub });
+  Object.assign(shop.subs.get(sub), { status: 'cancelled', ended_at: Math.floor(Date.now() / 1000) - 5 });
+  assert.equal((await as('farid', { do: 'stop', now: true })).status, 200);
+  shop.buy('t8', id.farid);
+  shop.buy('t9', id.farid);
+  await as('farid', { do: 'google', token: 't8' });
+  await as('farid', { do: 'google', token: 't9' });
+  Object.assign(shop.buys.get('t8'), { state: 'CANCELED', renews: false });
+  shop.buys.get('t9').gone = true; // Google forgets a purchase two months after it ends
+  assert.equal((await as('farid', { do: 'stop', now: true })).status, 200);
+  assert.deepEqual(await sql('select id from public.subscriptions where person = $1 and renews', [id.farid]), []);
+});
+
+test('leaving with a payment page still open closes that page too', async () => {
+  const { id: sub } = await as('farid', { do: 'start' });
+  await as('farid', { do: 'stop', now: true });
+  assert.equal(shop.subs.get(sub).status, 'cancelled');
 });
 
 test('people cannot touch the payment records', async () => {
