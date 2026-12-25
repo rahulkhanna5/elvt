@@ -16,7 +16,7 @@ In this order. Steps marked **you** need your own name, money or password.
 cd app && flutter build appbundle --release
 ```
 
-The file is `app/build/app/outputs/bundle/release/app-release.aab`. Before each new upload, raise the number after `+` in `app/pubspec.yaml`.
+The file ready now is `app/build/keep/Deltoid.aab` (25 December 2026). A new build lands in `app/build/app/outputs/bundle/release/app-release.aab`. Before each new upload, raise the number after `+` in `app/pubspec.yaml`.
 
 **The signing key** is in `~/Deltoid-keys` on this Mac, never in this project. Copy that folder to a USB stick or a password manager today. If you lose it, Google has to reset it and that takes days. If someone else gets it, tell Google at once.
 
