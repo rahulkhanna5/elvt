@@ -1,7 +1,10 @@
 # Deltoid database
 
-The tables, access rules and admin actions for accounts, chat, bookings and the community, ready for Supabase.
-**Nothing here has been applied to any Supabase project yet.** The app runs on sample data kept on the device.
+The tables, access rules and admin actions behind accounts, chat, bookings and the community.
+
+The app talks to the Supabase project **Deltoid** (`ausptzbmtsajeeqrusjy`, Mumbai, free plan). Its address and publishable key are in `app/lib/store/server.dart`. That key is meant to be public: the rules here decide what it can do. Never put the secret or `service_role` key in the app or in this repository.
+
+**Status on 25 December 2026: the project exists, and the four files in `migrations` are still to be applied.** Until then, use the sample accounts.
 
 ## Check it on your own machine
 
@@ -11,13 +14,20 @@ No account needed. It runs the real migrations on a throwaway Postgres in memory
 cd supabase/test && npm install && npm test
 ```
 
-## Turn it on
-
-1. Make a new Supabase project for Deltoid. Do not reuse another app's project.
-2. Link it, look at what will run, then apply it:
+`server.mjs` in the same folder is a stand-in for Supabase, so you can use the whole app with several accounts and touch nothing real:
 
 ```bash
-supabase link --project-ref YOUR_PROJECT_REF
+node supabase/test/server.mjs 8788
+```
+
+```bash
+cd app && flutter run -d chrome --dart-define=SUPABASE_URL=http://localhost:8788
+```
+
+## Apply the tables
+
+```bash
+supabase link --project-ref ausptzbmtsajeeqrusjy
 ```
 
 ```bash
@@ -28,16 +38,23 @@ supabase db push --dry-run
 supabase db push
 ```
 
-3. In Authentication, switch on email confirmation and leaked-password protection.
-4. Sign up in the app, then make yourself the first admin in the SQL editor:
+Then read what the security advisor in the dashboard says.
+
+## Make yourself the admin
+
+Sign up in the app first. Then, in the SQL editor:
 
 ```sql
 update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'you@example.com');
 ```
 
-5. Run the security advisor in the Supabase dashboard and read what it says.
-6. Connect the app: `app/lib/store/store.dart` is the one place that reads and saves. Each action there matches a table or function here.
+## Before launch
+
+- **Confirm emails.** Authentication, Sign In / Providers, Email, Confirm email. It can be off while you test, so anyone can sign up at once. Turn it back on before launch, or people can sign up with an address that is not theirs.
+- **Email service.** Supabase's own email only reaches your team and sends a few an hour. Connect a service (custom SMTP) for real people.
+- **Leaked passwords.** Turn on leaked-password protection in the same place, if your plan has it.
+- **Sleeping project.** A free project pauses after about a week without use. Resume it in the dashboard.
 
 ## Sign-up fields
 
@@ -63,10 +80,10 @@ Send these as user data when someone signs up. The role is worked out on the ser
 - Role, Premium, approval and suspension can only be changed by the server or an admin action.
 - Every admin action is written to `admin_log`.
 - When coaching ends, the trainer loses access at once.
-- Deleting an account removes everything the person recorded or wrote. Photos in the `chat` store need a clean-up job, because deleting a row does not delete the file.
+- Deleting an account removes everything the person recorded or wrote. The app deletes the photos they sent first. Photos sent to them stay with the sender.
 
 ## Not built yet
 
 - Payments. `accounts.premium_until` is where a payment webhook would write.
 - Push notifications and phone alarms when the app is closed.
-- The app does not call these tables yet.
+- "Forgot password". It needs the email service.

@@ -235,8 +235,15 @@ void main() {
     c.links.single.private = 'Nervous about the bar';
     c.changed();
     await saved(coach);
+    final logged = a.mine.workouts.length;
+    c.logFor(id, 0);
+    c.journalOf(id).weights.add((c.now, 61.4));
+    c.changed();
+    await saved(coach);
     expect(coach.heard, isEmpty);
     await see(asha);
+    expect(a.mine.workouts.length, logged + 1);
+    expect(a.me!.kg, 61.4, reason: 'the newest weight counts');
     expect(a.mine.coachNote, 'Slow on the way down');
     expect(a.mine.plan.length, 4);
     expect(a.mine.planBy, c.myId);

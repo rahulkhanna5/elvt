@@ -197,6 +197,7 @@ class Store extends ChangeNotifier {
       return e.say;
     }
     if (id == null) return const Offline().say;
+    if (!(data['people'] as List).any((p) => p['id'] == id)) return 'This account was never finished. Create a new one.';
     final guest = fromSamples && myId == null ? journals.remove('guest') : null;
     if (fromSamples) await save();
     _clear();

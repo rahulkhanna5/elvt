@@ -10,7 +10,7 @@ Three portals in one Flutter app: **athlete**, **trainer** and **admin**. Guests
 cd app && flutter pub get && flutter run -d chrome
 ```
 
-Create an account to use the real thing: it is saved in the Deltoid project on Supabase, and works on every device you log in on. With no connection you can keep logging, and it is saved later.
+Create an account to use the real thing: it is saved in the Deltoid project on Supabase, and works on every device you log in on. With no connection you can keep logging, and it is saved later. This starts working once the tables are applied: see [the database guide](supabase/README.md).
 
 To look around first, pick a sample account on the login page: Aarav (athlete), Meera (trainer, 13 clients) or Admin. Those people are made up and stay on your device.
 

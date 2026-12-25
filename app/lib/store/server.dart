@@ -193,6 +193,7 @@ class Supabase implements Server {
         '42501' => const Refused('Your account cannot do that.'),
         '23P01' => const Refused('That time was just taken. Pick another one.'),
         '23514' || '22001' || '22003' => const Refused('Something there is too long or out of range.'),
+        'PGRST202' => const Refused('Accounts are not switched on yet. Try a sample account for now.'),
         'PGRST301' || 'PGRST303' || '502' || '503' || '504' || '57014' => const Offline(),
         _ => const Refused('That did not work. Try again in a minute.'),
       };
