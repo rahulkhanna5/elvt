@@ -144,7 +144,8 @@ const server = createServer(async (req, res) => {
     res.end(file ? body.bytes : body === undefined ? '' : JSON.stringify(body));
   };
   try {
-    if (req.method === 'OPTIONS') return send(204);
+    // The real server refuses this first question from a browser too, when the function is not there.
+    if (req.method === 'OPTIONS') return send(req.url.startsWith('/functions/') && !open ? 404 : 204);
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const raw = Buffer.concat(chunks), url = new URL(req.url, 'http://x'), [, area, , ...path] = url.pathname.split('/');
