@@ -72,6 +72,21 @@ void main() {
     expect(s.real, false);
   });
 
+  testWidgets('the privacy policy is one tap from sign-up and from every profile', (t) async {
+    final s = await fresh();
+    await show(t, s, '/join');
+    await t.scrollUntilVisible(find.text('Privacy policy'), 200, scrollable: find.byType(Scrollable).first);
+    for (final id in ['aarav', 'meera', 'admin']) {
+      s.enterSample(id);
+      await show(t, s, '/me');
+      await t.scrollUntilVisible(find.text('Privacy policy'), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Privacy policy'), findsOneWidget, reason: id);
+    }
+    final policy = File('web/privacy.html').readAsStringSync(), leaving = File('web/delete-account.html').readAsStringSync();
+    expect(policy, allOf(contains('Privacy policy</h1>'), contains('href="/delete-account"')));
+    expect(leaving, allOf(contains('Deltoid'), contains('mailto:'), contains('id="stays"')));
+  });
+
   testWidgets('logging a session compares with last time and saves', (t) async {
     final s = await fresh();
     s.enterSample('aarav');

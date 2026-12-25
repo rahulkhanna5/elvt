@@ -1,0 +1,27 @@
+/* The plain pages: /privacy and /delete-account. Same five colours as the app. */
+@font-face { font-family: Archivo; src: url(/assets/assets/fonts/Archivo.ttf); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --coral: #ff6f4e; --wine: #2a0712; --sky: #bfe4f3; --blush: #fff1ec; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--wine); background: #fff; font: 440 17px/1.55 Archivo, system-ui, sans-serif; }
+main, header, footer { max-width: 720px; margin: 0 auto; padding: 0 22px; }
+header { padding-top: 24px; }
+header svg { display: block; height: 22px; width: auto; }
+header a, footer a { display: inline-block; padding: 10px 0; }
+h1 { font-size: clamp(34px, 8vw, 50px); font-weight: 800; font-stretch: 118%; line-height: 1.04; letter-spacing: -.02em; margin: 34px 0 10px; text-wrap: balance; }
+h2 { font-size: 22px; font-weight: 720; font-stretch: 108%; line-height: 1.2; margin: 44px 0 12px; scroll-margin-top: 20px; }
+p { margin: 0 0 12px; }
+.quiet { opacity: .74; font-size: 15px; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--coral); text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+ul { list-style: none; margin: 0; padding: 0; }
+ul li { position: relative; padding: 0 0 10px 24px; }
+ul li::before { content: ""; position: absolute; left: 0; top: .46em; width: 10px; height: 12px; background: var(--coral); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+ol { margin: 0; padding-left: 24px; }
+ol li { padding: 0 0 10px 6px; }
+ol li::marker { font-weight: 800; }
+.panel { background: var(--sky); border-radius: 4px 44px 44px 4px; padding: 24px 44px 14px 24px; margin: 26px 0 8px; }
+.panel.warm { background: var(--blush); }
+.panel h2 { margin-top: 0; }
+.go { display: inline-block; background: var(--coral); font-weight: 700; text-decoration: none; padding: 14px 28px 14px 20px; border-radius: 4px 28px 28px 4px; margin: 4px 0 12px; }
+footer { margin-top: 48px; padding-bottom: 48px; display: flex; flex-wrap: wrap; gap: 0 24px; }

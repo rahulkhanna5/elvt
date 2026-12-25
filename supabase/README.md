@@ -91,6 +91,18 @@ Send these as user data when someone signs up. The role is worked out on the ser
 - When coaching ends, the trainer loses access at once.
 - Deleting an account removes everything the person recorded or wrote. The app deletes the photos they sent first. Photos sent to them stay with the sender.
 
+## Someone asks by email to delete their account
+
+The website promises this within 30 days, for people who cannot log in.
+
+1. Check that the email came from the address they signed up with.
+2. Authentication, Users: find that address and copy the User UID.
+3. Storage, `chat`: delete the folder with that UID as its name, if there is one. These are the photos they sent.
+4. Authentication, Users: delete the user. Everything else they saved goes with it.
+5. Reply that it is done.
+
+What stays is listed on `/delete-account`. If you change what the app saves, shows or deletes, change `app/web/privacy.html` and `app/web/delete-account.html` too.
+
 ## Not built yet
 
 - Payments. `accounts.premium_until` is where a payment webhook would write.

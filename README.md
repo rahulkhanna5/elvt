@@ -36,6 +36,8 @@ It lives in the Vercel project `deltoid-app` (free plan, for non-commercial use 
 npx vercel build --prod && npx vercel deploy --prebuilt --prod
 ```
 
+The privacy policy (`/privacy`) and account-deletion page (`/delete-account`) are plain pages in `app/web`, linked from sign-up and every profile. Publishing stops until both hold a real contact email in place of `CONTACT_EMAIL`. Keep them true: when the app saves, shows or deletes something new, change them too.
+
 `vercel.json` holds the settings. To publish on every push instead, give Vercel access to this repository on GitHub and connect it in the project's Git settings.
 
 ## What is where

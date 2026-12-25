@@ -293,7 +293,16 @@ test('one load brings back what each person may see, and nothing else', async ()
 });
 
 test('deleting an account removes everything about that person', async () => {
+  await as('aarav', `select public.report_person('${id.meera}', 'Spam')`);
+  await as('meera', `select public.report_person('${id.aarav}', 'Spam')`);
+  const [about] = await root(`select id from public.reports where about = $1 and reporter = $2 and status = 'open'`, [id.aarav, id.meera]);
+  await as('admin', `select public.settle_report(${about.id}, 'warned')`);
+  const [mine] = await root(`select id from public.reports where reporter = $1 and about = $2`, [id.aarav, id.meera]);
   await as('aarav', `select public.delete_my_account()`);
+  // The page /delete-account says exactly this stays: reports they made, without their name, and the record of admin decisions.
+  assert.deepEqual(await root(`select reporter, about from public.reports where id = $1`, [mine.id]), [{ reporter: null, about: id.meera }]);
+  assert.equal((await root(`select 1 from public.reports where id = $1`, [about.id])).length, 0);
+  assert.ok((await root(`select 1 from public.admin_log where what ilike 'Warned aarav%'`)).length > 0);
   const cols = await root(`select table_name t, column_name c from information_schema.columns where table_schema = 'public' and data_type = 'uuid'`);
   for (const { t, c } of cols) assert.equal((await root(`select 1 from public.${t} where ${c} = $1`, [id.aarav])).length, 0, `${t}.${c}`);
 });

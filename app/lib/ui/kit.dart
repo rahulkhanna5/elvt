@@ -1,7 +1,9 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../content/exercises.dart';
 import '../content/foods.dart';
@@ -339,6 +341,12 @@ class Empty extends StatelessWidget {
 }
 
 void say(BuildContext c, String text) => ScaffoldMessenger.of(c)..clearSnackBars()..showSnackBar(SnackBar(content: Text(text)));
+
+/// Opens a plain page of the website, such as /privacy. Those live in web/ so anyone can read them without the app.
+Future<void> openPage(BuildContext c, String path) async {
+  final page = kIsWeb ? Uri.base.resolve(path) : Uri.parse('https://deltoid-app.vercel.app$path');
+  if (!await launchUrl(page, mode: LaunchMode.externalApplication) && c.mounted) say(c, 'That did not open. Visit $page');
+}
 
 Future<V?> sheet<V>(BuildContext context, String title, Widget Function(BuildContext) body) => showModalBottomSheet<V>(
     context: context, isScrollControlled: true, showDragHandle: true, constraints: const BoxConstraints(maxWidth: 640),

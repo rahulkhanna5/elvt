@@ -12,7 +12,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0].split("#")[0]
         if not (ROOT / path.lstrip("/")).is_file():
-            self.path = "/index.html"
+            plain = path.rstrip("/") + ".html"  # /privacy and /delete-account
+            self.path = plain if (ROOT / plain.lstrip("/")).is_file() else "/index.html"
         super().do_GET()
 
     def end_headers(self):

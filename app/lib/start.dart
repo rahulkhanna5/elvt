@@ -162,11 +162,17 @@ class _JoinState extends State<Join> {
         const SizedBox(height: 8),
         CheckboxListTile(value: adult, onChanged: (v) => setState(() => adult = v!), title: Text('I am 18 or older', style: T.body), controlAffinity: ListTileControlAffinity.leading, contentPadding: EdgeInsets.zero),
         Text('Under 18? You can read everything in Learn as a guest.', style: T.small),
+        const SizedBox(height: 10),
+        Text('Your account saves what you enter, health details too. Only a trainer you choose sees your logs.', style: T.small),
         if (wrong != null) Padding(padding: const EdgeInsets.only(top: 14), child: Semantics(liveRegion: true, child: Panel(color: C.sky, child: Text(wrong!, style: T.bold)))),
         const SizedBox(height: 18),
         Go(busy ? 'Creating your account' : 'Create account', busy ? null : _go, full: true),
         const SizedBox(height: 6),
-        Wrap(children: [TextButton(onPressed: () => context.push('/rules'), child: const Text('Community rules')), TextButton(onPressed: () => context.push('/login'), child: const Text('I have an account'))]),
+        Wrap(children: [
+          TextButton(onPressed: () => openPage(context, '/privacy'), child: const Text('Privacy policy')),
+          TextButton(onPressed: () => context.push('/rules'), child: const Text('Community rules')),
+          TextButton(onPressed: () => context.push('/login'), child: const Text('I have an account')),
+        ]),
       ]);
 }
 

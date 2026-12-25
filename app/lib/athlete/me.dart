@@ -31,6 +31,7 @@ class Me extends StatelessWidget {
       if (p.isTrainer) Row1('Community', line: 'Answer questions, share what works', lead: const Icon(Icons.group_outlined), onTap: () => context.push('/people')),
       Row1('Feed limit', line: j.feedLimit == 0 ? 'No limit' : '${j.feedLimit} minutes a day', lead: const Icon(Icons.timer_outlined), onTap: () => limitSheet(context)),
       Row1('Community rules', lead: const Icon(Icons.shield_outlined), onTap: () => context.push('/rules')),
+      Row1('Privacy policy', line: 'What we save and who sees it', lead: const Icon(Icons.lock_outline_rounded), onTap: () => openPage(context, '/privacy')),
       if (j.saved.isNotEmpty) ...[const H('Saved'), for (final k in j.saved) Row1(lookUp(k).title, line: lookUp(k).line, onTap: () => context.push(lookUp(k).path))],
       const SizedBox(height: 22),
       Wrap(spacing: 8, children: [
@@ -164,7 +165,7 @@ class Rules extends StatelessWidget {
   Widget build(BuildContext context) => const Screen(back: true, title: 'Community rules', wide: 720, children: [
         Points(['Be kind. No insults about bodies, gender, religion or caste.', 'No threats, and no sexual messages.', 'No steroids, crash fasting or advice to stop medicine.', 'Trainers list only certificates they hold.', 'No spam. No asking for money in posts.']),
         H('What happens if someone breaks them'),
-        Points(['Anyone can report a post, message or profile.', 'Some words are flagged automatically. A person always decides.', 'An admin can warn, remove the text or suspend the account.', 'Admins see reported text only, not your private chats.']),
+        Points(['Anyone can report a post, message or profile.', 'Some words are flagged automatically. A person always decides.', 'An admin can warn, remove the text or suspend the account.', 'Admins see text that was reported or flagged, not the rest of your chats.']),
         H('Your health'),
         Points(['Deltoid teaches. It does not diagnose or treat.', 'Chest pain, fainting or sharp joint pain: stop and see a doctor.', 'Pregnant, recovering or on medicine: ask your doctor before you start.']),
       ]);
