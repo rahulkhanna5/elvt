@@ -50,6 +50,7 @@ class PoseCamera(private val activity: MainActivity) : PlatformViewFactory(Stand
     private var sink: EventChannel.EventSink? = null
     private val screen by lazy { PreviewView(activity).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
     private var wanted = false
+    private var seen = false // touched on [work] only
 
     /** Calls [done] with what went wrong in plain words, or null. */
     fun start(done: (String?) -> Unit) {
@@ -78,6 +79,8 @@ class PoseCamera(private val activity: MainActivity) : PlatformViewFactory(Stand
                 frames.setAnalyzer(work) { read(it, frames) }
                 cameras.unbindAll()
                 cameras.bindToLifecycle(activity, face, preview, frames)
+                screen.previewStreamState.removeObservers(activity)
+                screen.previewStreamState.observe(activity) { Log.i("Deltoid", "Camera on screen: $it") }
                 done(null)
             } catch (e: Exception) {
                 Log.w("Deltoid", "No camera", e)
@@ -89,7 +92,7 @@ class PoseCamera(private val activity: MainActivity) : PlatformViewFactory(Stand
     fun stop() {
         wanted = false
         camera?.unbindAll()
-        work.execute { finder?.close(); finder = null }
+        work.execute { finder?.close(); finder = null; seen = false }
     }
 
     fun close() {
@@ -103,6 +106,7 @@ class PoseCamera(private val activity: MainActivity) : PlatformViewFactory(Stand
         val ms = SystemClock.uptimeMillis()
         val picture = it.toBitmap()
         val found = finder?.find(picture, ms) ?: return@use
+        if (!seen) Log.i("Deltoid", "Camera pictures arrive, ${picture.width} by ${picture.height}").also { seen = true }
         val frame = mapOf("w" to picture.width.toDouble(), "h" to picture.height.toDouble(), "t" to ms, "p" to found)
         activity.runOnUiThread { sink?.success(frame) }
     }

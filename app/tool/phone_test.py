@@ -6,6 +6,7 @@ Run:   python3 tool/phone_test.py path/to/app-release.apk results/ person   (or 
 import datetime as dt, pathlib, re, subprocess, sys, time
 
 import uiautomator2
+from PIL import Image
 
 APK, OUT = sys.argv[1], pathlib.Path(sys.argv[2])
 APP = 'com.deltoid.deltoid'
@@ -69,6 +70,11 @@ class Phone:
     def tap(self, words, secs=12):
         for _ in range(5):  # scrolls down when it is not on the screen yet
             if n := self.find(words, secs):
+                for _ in range(6):  # a page that is still moving would take the tap somewhere else
+                    time.sleep(.4)
+                    was, n = n, self.find(words, 3) or n
+                    if was[1:3] == n[1:3]:
+                        break
                 if n[2] < height - 40:
                     sh(f'input tap {n[1]} {n[2]}')
                     time.sleep(1.5)
@@ -122,12 +128,16 @@ def ringing():
 
 
 def sounding(secs=0):
-    """What is playing on the alarm volume now, or nothing. Every line about it is kept, to see why when it is silent."""
+    """Who is sending sound to the speaker on the alarm volume, or nothing. Android's own list of players says "idle" for an app that
+    starts by setting the speed, as ours does, so this asks the mixer. Every line is kept, to see why when it is silent."""
     def now():
-        lines = [l.strip() for l in sh('dumpsys audio').splitlines() if 'USAGE_ALARM' in l]
+        lines = [l.strip() for l in sh('dumpsys media.audio_flinger').splitlines() if re.search(r'\b(yes|no)\s+\d+/\s*\d+\s', l)]
         with open(OUT / 'sound.txt', 'a') as f:
             f.write(sh('date') + '\n'.join(lines) + '\n\n')
-        return next((l[:160] for l in lines if 'state:started' in l), None)
+        for l in lines:  # yes, process/user, session, port, state, flags, format, channels, rate, then the volume it uses. 4 is the alarm.
+            if (m := re.search(r'\byes\s+\d+/\s*(\d+)\s+(.*)', l)) and m[2].split()[7] == '4':
+                return 'Deltoid' if m[1] == uid else f'Android for Deltoid, user {m[1]}'
+        return None
     return until(now, secs, .3)
 
 
@@ -180,8 +190,13 @@ def camera():
     note(phone.find('Looking for you', 40) and not phone.find('cannot run|busy|No camera', 1), 'it is watching for a person')
     time.sleep(6)
     snap('camera')
+    panel = Image.open(max(OUT.glob('*-camera.png'))).convert('RGB').crop((width // 5, height * 35 // 100, width * 4 // 5, height * 60 // 100))
+    colours = len(panel.getcolors(1 << 24))
+    note(colours > 100, 'the camera picture is on the screen', f'{colours} colours')
     note(running() and front(), 'it is still running')
     log = adb('logcat', '-d')
+    (OUT / 'log-camera.txt').write_text(log)
+    note(m := re.search('Camera pictures arrive.*', log), 'its pictures reach the counter', m and m[0])
     note('FATAL EXCEPTION' not in log, 'nothing crashed')
     blocked = [l for l in log.splitlines() if 'cct' in l.lower()]
     (OUT / 'app-log.txt').write_text(adb('logcat', '-d', '-s', 'Deltoid', 'flutter', 'AndroidRuntime'))
@@ -295,10 +310,16 @@ def watch():
     clock((day + dt.timedelta(days=1)).replace(hour=12))  # in the first half hour the app opens on the alarm
     start('How did you sleep|^Check in')
     note(phone.tap('Fill in from your watch', 20), 'the check-in offers it')
-    time.sleep(4)
+    if phone.find('Get started', 8):
+        phone.tap('^Get started$', 5)  # Google's own welcome, once per phone
+    asks = phone.find('Deltoid', 10)
     snap('health-connect')
-    page = ' '.join(n[0] for n in phone.seen())
-    note(all(re.search(w, page, re.I) for w in ['sleep']) and 'Deltoid' in page, 'Android shows what Deltoid wants to read')
+    kinds = set()
+    for way in (.7, .3), (.7, .3), (.3, .7), (.3, .7):
+        kinds |= {k for k in ('Sleep', 'Steps', 'Resting heart rate', 'Exercise', 'Distance') if any(re.search(f'^{k}', n[0]) for n in phone.seen())}
+        sh(f'input swipe {width // 2} {int(height * way[0])} {width // 2} {int(height * way[1])} 500')
+        time.sleep(1.5)
+    note(asks and len(kinds) == 5, 'Android shows what Deltoid wants to read, and no more', sorted(kinds))
     phone.tap('(?i)allow all', 5)
     phone.tap('^Allow$', 5)
     note(phone.find('Your watch (has shared nothing new|filled in)', 20), 'back in Deltoid, it looked')
@@ -317,6 +338,7 @@ sh('settings put system screen_off_timeout 1800000')
 sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard')
 adb('uninstall', APP)
 print(adb('install', '-r', APK, t=300))
+uid = re.search(r'(?:userId|appId)=(\d+)', sh(f'dumpsys package {APP}'))[1]
 width, height = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
 phone = Phone()
 # The sample alarm is at 6:00 on weekdays. A Tuesday, so the day after a restart is a weekday too.

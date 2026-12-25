@@ -53,6 +53,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"; exec > >(tee -a "$RUNNER_TEMP/out/steps.txt") 2>&1
           "$ANDROID_HOME/emulator/emulator" -accel-check
+          "$ANDROID_HOME/emulator/emulator" -help-camera-front || true
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && break; sleep 3; done
           [ "$(adb shell getprop sys.boot_completed)" = 1 ]
