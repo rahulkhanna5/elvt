@@ -80,3 +80,5 @@ GOOD TO KNOW
 | Phone screenshots | 2 to 8 | [store/screens](screens) |
 
 Use only screens with sample people in them, never a real person's.
+
+To draw the screenshots and the feature graphic again: `cd app && flutter test tool/store_pictures.dart`
