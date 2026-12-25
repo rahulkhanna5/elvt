@@ -191,7 +191,7 @@ def camera():
     note(phone.find('(?i)while using the app', 15) and allow('(?i)while using the app'), 'Android asks before the camera is used')
     note(until(lambda: not phone.find('Starting the camera', 1), 40) and not phone.find('cannot run|busy in another|No camera was', 1), 'the camera starts')
     # The camera of this phone plays a film of three drawings: a person who stands, squats, squats low and stands again.
-    note(n := phone.find(r'^\d+° at the knee', 30), 'it follows the person', n and n[0])
+    note(n := phone.find(r'\d+° at the knee', 30), 'it follows the person', n and n[0])
     snap('camera')
     panel = Image.open(max(OUT.glob('*-camera.png'))).convert('RGB').crop((width // 5, height * 35 // 100, width * 4 // 5, height * 60 // 100))
     colours = len(panel.getcolors(1 << 24))

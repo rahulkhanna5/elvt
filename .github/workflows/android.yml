@@ -53,10 +53,10 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"; exec > >(tee -a "$RUNNER_TEMP/out/steps.txt") 2>&1
           "$ANDROID_HOME/emulator/emulator" -accel-check
-          if [ ${{ matrix.part }} = person ]; then # its front camera plays a film of our three drawings
+          if [ ${{ matrix.part }} = person ]; then # its front camera plays a film of our three drawings, and shows only x 0 to 540, y 120 to 840 of it
             sudo apt-get install -yq ffmpeg > /dev/null 2>&1
             P=app/android/app/src/androidTest/assets; for x in "standing 1.5" "squatting 0.3" "low 1.2" "squatting 0.3"; do set -- $x; echo "file '$PWD/$P/$1.jpg'"; echo "duration $2"; done > "$RUNNER_TEMP/film.txt"
-            ffmpeg -v error -f concat -safe 0 -i "$RUNNER_TEMP/film.txt" -vf "fps=15,scale=720:960,pad=960:960:120:0:color=0xC8D0D4,format=yuv420p" "$RUNNER_TEMP/once.mp4"
+            ffmpeg -v error -f concat -safe 0 -i "$RUNNER_TEMP/film.txt" -vf "fps=15,scale=480:640,pad=960:960:30:160:color=0xC8D0D4,format=yuv420p" "$RUNNER_TEMP/once.mp4"
             ffmpeg -v error -stream_loop 200 -i "$RUNNER_TEMP/once.mp4" -c copy "$RUNNER_TEMP/film.mp4"; ls -la "$RUNNER_TEMP/film.mp4"
             FILM="-camera-front videofile:$RUNNER_TEMP/film.mp4"
           fi
