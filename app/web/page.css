@@ -1,4 +1,4 @@
-/* The plain pages: /privacy and /delete-account. Same five colours as the app. */
+/* The plain pages: /privacy, /terms and /delete-account. Same five colours as the app. */
 @font-face { font-family: Archivo; src: url(/assets/assets/fonts/Archivo.ttf); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root { --coral: #ff6f4e; --wine: #2a0712; --sky: #bfe4f3; --blush: #fff1ec; }
 * { box-sizing: border-box; }

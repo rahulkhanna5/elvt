@@ -33,6 +33,14 @@ abstract class Server {
   Future<void> logIn(String email, String password);
   Future<void> logOut();
 
+  /// Emails a link for choosing a new password. It says nothing about whether the account exists.
+  Future<void> forgot(String email);
+
+  /// Logs in with the link from that email.
+  Future<void> openLink(Uri link);
+  Future<void> newPassword(String password);
+  String? get email;
+
   Future<Row> load(List<String> parts);
   Future<dynamic> run(String function, [Row args = const {}]);
   Future<void> add(String table, Row row);
@@ -83,6 +91,8 @@ class Supabase implements Server {
   @override
   String? get user => _c.auth.currentUser?.id;
   @override
+  String? get email => _c.auth.currentUser?.email;
+  @override
   bool get hearing => _hearing;
 
   @override
@@ -99,7 +109,7 @@ class Supabase implements Server {
   @override
   Future<String?> signUp({required String name, required String email, required String password, required String path}) => _ask(() async {
         final r = await _c.auth.signUp(email: email, password: password, data: {'name': name, 'path': path, 'adult': true});
-        return r.session == null ? 'Open the link we sent to $email, then log in.' : null;
+        return r.session == null ? 'Open the link we sent to $email, then log in. No email? Check spam. You may already have an account.' : null;
       });
 
   @override
@@ -114,6 +124,14 @@ class Supabase implements Server {
       // Offline. The login is already gone from this device.
     }
   }
+
+  // The link opens the website address set in Supabase, so there is no other address to allow there.
+  @override
+  Future<void> forgot(String email) => _ask(() => _c.auth.resetPasswordForEmail(email));
+  @override
+  Future<void> openLink(Uri link) => _ask(() => _c.auth.getSessionFromUrl(link));
+  @override
+  Future<void> newPassword(String password) => _ask(() => _c.auth.updateUser(UserAttributes(password: password)));
 
   @override
   Future<Row> load(List<String> parts) => _ask(() async => Map<String, dynamic>.from(await _c.rpc('load', params: {'parts': parts}) as Map));
@@ -176,7 +194,9 @@ class Supabase implements Server {
     } on AuthException catch (e) {
       throw Refused(switch (e.code) {
         'invalid_credentials' => 'Email or password is wrong.',
-        'email_not_confirmed' => 'Open the link in the email we sent you first, then log in.',
+        'email_not_confirmed' => 'Open the link in the email we sent you first, then log in. No email? Create the account again to get a new one.',
+        'same_password' => 'That is your old password. Choose a new one.',
+        'otp_expired' || 'session_not_found' || 'bad_jwt' => 'That link has run out or was used already. Ask for a new one.',
         'user_already_exists' || 'email_exists' => 'That email already has an account. Log in instead.',
         'weak_password' => 'That password is too easy to guess. Try a longer one.',
         'email_address_invalid' || 'email_address_not_authorized' => 'We cannot send email to that address. Try another one.',

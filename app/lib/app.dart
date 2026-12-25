@@ -66,17 +66,19 @@ String homeOf(Profile p) => switch (p.role) { 'admin' => '/admin', 'trainer' => 
 bool _in(String path, List<String> p) => p.any((x) => path == x || path.startsWith('$x/'));
 
 /// Pages that need no account.
-bool open(String path) => path == '/' || _in(path, ['/login', '/join', '/learn', '/tools', '/rules', '/fuel/recipe']);
+bool open(String path) => path == '/' || _in(path, ['/login', '/join', '/forgot', '/new-password', '/learn', '/tools', '/rules', '/fuel/recipe']);
 
 /// Who may open what. The database repeats these rules for real accounts.
 String? guard(Store s, String path) {
   final me = s.me;
   bool at(List<String> p) => _in(path, p);
+  if (s.resetting) return path == '/new-password' ? null : '/new-password';
+  if (path == '/new-password') return me == null || me.sample ? '/login' : homeOf(me);
   if (me == null) return open(path) ? null : '/join';
   if (me.suspended) return path == '/stopped' ? null : '/stopped';
   if (!me.ready) return path == '/setup' ? null : '/setup';
-  if (me.sample && at(['/login', '/join'])) return null; // trying a sample never blocks a real account
-  if (path == '/' || at(['/login', '/join', '/setup', '/stopped'])) return homeOf(me);
+  if (me.sample && at(['/login', '/join', '/forgot'])) return null; // trying a sample never blocks a real account
+  if (path == '/' || at(['/login', '/join', '/forgot', '/setup', '/stopped'])) return homeOf(me);
   if (at(['/admin']) && me.role != 'admin') return homeOf(me);
   if (at(['/clients', '/schedule']) && me.role != 'trainer') return homeOf(me);
   if (me.role == 'admin' && !at(['/admin', '/learn', '/me', '/rules', '/tools', '/people'])) return '/admin';
@@ -97,6 +99,8 @@ GoRouter buildRouter(Store store, [String? at]) {
       page('/', (_) => const Welcome()),
       page('/login', (_) => const Login()),
       page('/join', (s) => Join(path: s.uri.queryParameters['as'])),
+      page('/forgot', (_) => const Forgot()),
+      page('/new-password', (_) => const NewPassword()),
       page('/setup', (_) => const Setup()),
       page('/stopped', (_) => const Stopped()),
       page('/ring', (_) => const Ring()),

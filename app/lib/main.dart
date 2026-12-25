@@ -9,6 +9,7 @@ import 'ui/body.dart';
 import 'ui/kit.dart';
 
 void main() async {
+  final link = kIsWeb ? Uri.base : null; // read first: the app tidies the address once it starts
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
   LicenseRegistry.addLicense(() async* {
@@ -16,6 +17,6 @@ void main() async {
     yield LicenseEntryWithLineBreaks(['Archivo'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   final store = Store(Supabase());
-  await Future.wait([store.open(), BodyArt.load()]);
-  runApp(DeltoidApp(store));
+  await Future.wait([store.open(link), BodyArt.load()]);
+  runApp(DeltoidApp(store, at: store.resetting ? '/new-password' : store.note.isEmpty ? null : '/login'));
 }

@@ -38,6 +38,13 @@ class Store extends ChangeNotifier {
   String? myId;
   bool guest = false;
 
+  /// True after opening the link from a "forgot password" email, until a new password is saved.
+  bool resetting = false;
+
+  /// What a link from an email led to, for the login page to show.
+  String note = '';
+  String get email => _link?.server.email ?? '';
+
   /// True while a real account is signed in.
   bool real = false;
 
@@ -74,9 +81,11 @@ class Store extends ChangeNotifier {
   /// Changes made here that the server does not have yet.
   bool get waiting => real && _live.waiting;
 
-  Future<void> open() async {
+  /// [link] is the address the website was opened with. Links in our emails carry a login after the # sign.
+  Future<void> open([Uri? link]) async {
     _box = await SharedPreferences.getInstance();
     await _link?.server.wake();
+    if (link != null && _link != null && await _arrive(link)) return notifyListeners();
     final user = _link?.server.user;
     if (user != null && _read(_account)) {
       if (myId == user) {
@@ -93,6 +102,28 @@ class Store extends ChangeNotifier {
     await _box!.remove(_account); // a copy nobody is logged in to
     _openSamples();
     notifyListeners();
+  }
+
+  /// True when a new password has to be chosen before anything else.
+  Future<bool> _arrive(Uri link) async {
+    final Map<String, String> say;
+    try {
+      say = Uri.splitQueryString(link.fragment);
+    } catch (_) {
+      return false;
+    }
+    if (say.containsKey('error_code')) note = 'That link has run out or was used already. Log in, or ask for a new one.';
+    // Confirming an email does not log in here: a link someone else sent could open their account.
+    if (say['type'] == 'signup') note = 'Your email is confirmed. Log in to start.';
+    if (say['type'] != 'recovery' || !say.containsKey('access_token')) return false;
+    try {
+      await _live.server.openLink(link);
+    } on Refused catch (e) {
+      note = e.say;
+      return false;
+    }
+    _openSamples();
+    return resetting = true;
   }
 
   void _openSamples() {
@@ -187,6 +218,36 @@ class Store extends ChangeNotifier {
     }
   }
 
+  Future<String?> forgot(String email) async {
+    final mail = email.trim().toLowerCase();
+    if (!mail.contains('@')) return 'Type the email you signed up with.';
+    if (_link == null) return const Offline().say;
+    try {
+      await _live.server.forgot(mail);
+      return null;
+    } on Refused catch (e) {
+      return e.say;
+    }
+  }
+
+  /// Saves the new password, then opens the account.
+  Future<String?> newPassword(String password) async {
+    if (password.length < 8) return 'Use at least 8 characters for the password.';
+    try {
+      await _live.server.newPassword(password);
+    } on Refused catch (e) {
+      return e.say;
+    }
+    resetting = false;
+    final wrong = await _enterReal();
+    if (wrong != null) {
+      note = 'Your new password is saved. Log in with it.';
+      await _live.server.logOut();
+      notifyListeners();
+    }
+    return null;
+  }
+
   /// Swaps the samples for the signed-in person's own data.
   Future<String?> _enterReal({bool fromSamples = true}) async {
     final Row data;
@@ -201,6 +262,7 @@ class Store extends ChangeNotifier {
     final guest = fromSamples && myId == null ? journals.remove('guest') : null;
     if (fromSamples) await save();
     _clear();
+    note = '';
     real = true;
     _live.take(data, id, everyone: true);
     if (guest != null) {

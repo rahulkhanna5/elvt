@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { database } from './setup.mjs';
 
-const db = await database(), secret = randomBytes(32), people = new Map(), refresh = new Map(), files = new Map();
+const db = await database(), secret = randomBytes(32), people = new Map(), refresh = new Map(), files = new Map(), mail = new Map();
 let away = false; // pretends the connection is gone
 
 const b64 = (x) => Buffer.from(x).toString('base64url');
@@ -58,6 +58,21 @@ const auth = {
     return session(p);
   },
   async logout() {},
+  // Answers the same for an unknown email, as Supabase does. The link is kept for /test/mail.
+  async recover({ email }) {
+    const p = people.get(email);
+    if (!p) return {};
+    const { access_token, refresh_token } = session(p);
+    mail.set(email, `https://app.test/#access_token=${access_token}&expires_in=3600&refresh_token=${refresh_token}&token_type=bearer&type=recovery`);
+    return {};
+  },
+  async user({ password }, url, id) {
+    const p = [...people.values()].find((p) => p.id === id);
+    if (!p) throw new No(403, { code: 403, error_code: 'bad_jwt', msg: 'invalid JWT' });
+    if (password === p.password) throw new No(422, { code: 422, error_code: 'same_password', msg: 'New password should be different from the old password.' });
+    if (password) p.password = password;
+    return user(p);
+  },
 };
 
 const where = (url, vals) => [...url.searchParams].filter(([k]) => !['on_conflict', 'columns', 'select'].includes(k)).map(([k, v]) => {
@@ -132,11 +147,12 @@ const server = createServer(async (req, res) => {
     const raw = Buffer.concat(chunks), url = new URL(req.url, 'http://x'), [, area, , ...path] = url.pathname.split('/');
     if (area === 'test') {
       if (url.pathname === '/test/away') return send(200, (away = raw.toString() === 'yes'));
+      if (url.pathname === '/test/mail') return send(200, mail.get(raw.toString()) ?? null);
       return send(200, (await db.query(raw.toString())).rows);
     }
     if (away) return req.socket.destroy();
     const json = () => (raw.length ? JSON.parse(raw) : {});
-    if (area === 'auth') return send(200, (await auth[path[0]](json(), url)) ?? {});
+    if (area === 'auth') return send(200, (await auth[path[0]](json(), url, who(req))) ?? {});
     if (area === 'rest') return send(req.method === 'POST' && path[0] === 'rpc' ? 200 : 204, await rest(req, url, path, json(), who(req)));
     if (area === 'storage') return send(200, await storage(req, path, raw, who(req)));
     send(404, { message: 'No such page' });

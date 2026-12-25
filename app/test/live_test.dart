@@ -117,6 +117,46 @@ void main() {
     expect(jsonEncode(asha.s.dump()).contains(pass), false, reason: 'no password is kept');
   });
 
+  test('forgot password: the emailed link sets a new one, once, and the old one stops working', () async {
+    await join('Forgetful', 'coach');
+    final p = Phone();
+    expect(await p.s.forgot('nonsense'), contains('Type the email'));
+    expect(await p.s.forgot('nobody@example.test'), null, reason: 'it must not tell a stranger who has an account');
+    expect(jsonDecode(await post('mail', 'nobody@example.test')), null);
+    expect(await p.s.forgot(' Forgetful@example.test '), null);
+    final link = Uri.parse(jsonDecode(await post('mail', 'forgetful@example.test')));
+
+    final web = Phone();
+    await web.s.open(link);
+    expect(web.s.resetting, true);
+    expect(web.s.email, 'forgetful@example.test');
+    expect(await web.s.newPassword('short'), contains('8 characters'));
+    expect(await web.s.newPassword(pass), contains('old password'));
+    expect(web.s.real, false);
+    expect(await web.s.newPassword('a different password'), null);
+    expect(web.s.resetting, false);
+    expect(web.s.me!.name, 'Forgetful');
+    expect(await p.s.login('forgetful@example.test', pass), 'Email or password is wrong.');
+    expect(await p.s.login('forgetful@example.test', 'a different password'), null);
+    await web.s.leave(); // these phones share one storage box, so this one must not keep writing to it
+  });
+
+  test('other links from emails never log anyone in', () async {
+    SharedPreferences.setMockInitialValues({});
+    final old = Phone();
+    await old.s.open(Uri.parse('https://app.test/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid'));
+    expect(old.s.note, contains('run out'));
+    final made = Phone();
+    await made.s.open(Uri.parse('https://app.test/#access_token=x&refresh_token=y&expires_in=3600&token_type=bearer&type=signup'));
+    expect(made.s.note, contains('confirmed'));
+    final bad = Phone();
+    await bad.s.open(Uri.parse('https://app.test/#access_token=x.y.z&refresh_token=y&expires_in=3600&token_type=bearer&type=recovery'));
+    expect(bad.s.note, isNotEmpty);
+    for (final p in [old, made, bad]) {
+      expect((p.s.real, p.s.resetting), (false, false));
+    }
+  });
+
   test('a new account starts empty, without the sample people', () {
     expect(asha.s.people.keys, contains(asha.s.myId));
     expect(asha.s.people.containsKey('aarav'), false);
@@ -435,7 +475,8 @@ void main() {
     await r.s.open();
     expect(r.s.real, false, reason: 'logged out stays logged out');
     final box = await SharedPreferences.getInstance();
-    expect(box.getKeys().any((k) => (box.get(k) as String).contains('Pune')), false, reason: 'nothing of theirs is left behind');
+    final left = [for (final k in box.getKeys()) if (RegExp('${asha.s.myId}|asha@example').hasMatch(box.get(k) as String)) k];
+    expect(left, isEmpty, reason: 'nothing of theirs is left behind');
   });
 
   test('deleting an account erases it everywhere', () async {

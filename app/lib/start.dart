@@ -104,23 +104,100 @@ class _LoginState extends State<Login> {
 
   @override
   Widget build(BuildContext context) => Screen(back: true, title: 'Log in', wide: 460, children: [
+        if (context.store.note.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 18), child: Panel(child: Text(context.store.note, style: T.bold))),
         AutofillGroup(child: Column(children: [
           TextField(controller: mail, decoration: const InputDecoration(labelText: 'Email'), keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], textInputAction: TextInputAction.next),
           const SizedBox(height: 14),
-          TextField(controller: pass, decoration: InputDecoration(labelText: 'Password', errorText: wrong), obscureText: true, autofillHints: const [AutofillHints.password], onSubmitted: (_) => _go()),
+          TextField(controller: pass, decoration: InputDecoration(labelText: 'Password', errorText: wrong, errorMaxLines: 3), obscureText: true, autofillHints: const [AutofillHints.password], onSubmitted: (_) => _go()),
         ])),
         const SizedBox(height: 18),
         Go(busy ? 'Logging in' : 'Log in', busy ? null : _go, full: true),
         const SizedBox(height: 6),
-        TextButton(onPressed: () => context.push('/join'), child: const Text('Create an account')),
+        Wrap(children: [
+          TextButton(onPressed: () => context.push('/forgot'), child: const Text('Forgot password?')),
+          TextButton(onPressed: () => context.push('/join'), child: const Text('Create an account')),
+        ]),
         const H('Try a sample account', top: 26),
         Text('Made-up people, ready to explore. No password.', style: T.small),
         const SizedBox(height: 6),
-        for (final (id, name, line) in const [('aarav', 'Aarav, an athlete', 'Two months of training, a 10K coming up'), ('meera', 'Meera, a trainer', '13 clients, 3 in person and 10 online'), ('admin', 'Admin', 'Joins, trainers, reports')])
+        for (final (id, name, line) in const [('aarav', 'Aarav, an athlete', 'Two months of training, a 10K coming up'), ('meera', 'Meera, a trainer', '13 clients, 3 in person and 10 online')])
           Row1(name, line: line, lead: Face(name), onTap: () {
             context.readStore.enterSample(id);
             context.go('/');
           }),
+      ]);
+}
+
+/// Asks for a link by email. The link opens the website, on a phone too.
+class Forgot extends StatefulWidget {
+  const Forgot({super.key});
+  @override
+  State<Forgot> createState() => _ForgotState();
+}
+
+class _ForgotState extends State<Forgot> {
+  final mail = TextEditingController();
+  String? wrong;
+  bool busy = false, sent = false;
+
+  Future<void> _go() async {
+    if (busy) return;
+    setState(() => busy = true);
+    final e = await context.readStore.forgot(mail.text);
+    if (mounted) {
+      setState(() {
+        wrong = e;
+        busy = false;
+        sent = e == null;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => sent
+      ? Screen(back: true, title: 'Check your email', wide: 460, children: [
+          Text('If ${mail.text.trim()} has an account, a link is on its way.', style: T.body), const SizedBox(height: 18),
+          const Points(['Open the link. It works once, for an hour.', 'Choose a new password on the page that opens.', 'Come back here and log in.', 'Nothing after a few minutes? Look in spam.']), const SizedBox(height: 18),
+          Go('Back to log in', () => context.go('/login'), full: true),
+        ])
+      : Screen(back: true, title: 'Forgot password', line: 'We will email you a link to choose a new one.', wide: 460, children: [
+          TextField(controller: mail, decoration: InputDecoration(labelText: 'Email', errorText: wrong, errorMaxLines: 3), keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], onSubmitted: (_) => _go()),
+          const SizedBox(height: 18),
+          Go(busy ? 'Sending' : 'Email me a link', busy ? null : _go, full: true),
+        ]);
+}
+
+/// Opened from the link in that email.
+class NewPassword extends StatefulWidget {
+  const NewPassword({super.key});
+  @override
+  State<NewPassword> createState() => _NewPasswordState();
+}
+
+class _NewPasswordState extends State<NewPassword> {
+  final pass = TextEditingController();
+  String? wrong;
+  bool busy = false;
+
+  Future<void> _go() async {
+    if (busy) return;
+    setState(() => busy = true);
+    final e = await context.readStore.newPassword(pass.text);
+    if (mounted) {
+      setState(() {
+        wrong = e;
+        busy = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Screen(title: 'New password', line: 'For ${context.store.email}', wide: 460, children: [
+        TextField(controller: pass, decoration: InputDecoration(labelText: 'New password, 8 characters or more', errorText: wrong, errorMaxLines: 3), obscureText: true, autofillHints: const [AutofillHints.newPassword], onSubmitted: (_) => _go()),
+        const SizedBox(height: 18),
+        Go(busy ? 'Saving' : 'Save password', busy ? null : _go, full: true),
+        const SizedBox(height: 10),
+        Text('This logs you out on your other devices.', style: T.small),
       ]);
 }
 
@@ -163,12 +240,13 @@ class _JoinState extends State<Join> {
         CheckboxListTile(value: adult, onChanged: (v) => setState(() => adult = v!), title: Text('I am 18 or older', style: T.body), controlAffinity: ListTileControlAffinity.leading, contentPadding: EdgeInsets.zero),
         Text('Under 18? You can read everything in Learn as a guest.', style: T.small),
         const SizedBox(height: 10),
-        Text('Your account saves what you enter, health details too. Only a trainer you choose sees your logs.', style: T.small),
+        Text('Your account saves what you enter, health details too. Only a trainer you choose sees your logs. Creating one means you agree to the terms and the privacy policy.', style: T.small),
         if (wrong != null) Padding(padding: const EdgeInsets.only(top: 14), child: Semantics(liveRegion: true, child: Panel(color: C.sky, child: Text(wrong!, style: T.bold)))),
         const SizedBox(height: 18),
         Go(busy ? 'Creating your account' : 'Create account', busy ? null : _go, full: true),
         const SizedBox(height: 6),
         Wrap(children: [
+          TextButton(onPressed: () => openPage(context, '/terms'), child: const Text('Terms of use')),
           TextButton(onPressed: () => openPage(context, '/privacy'), child: const Text('Privacy policy')),
           TextButton(onPressed: () => context.push('/rules'), child: const Text('Community rules')),
           TextButton(onPressed: () => context.push('/login'), child: const Text('I have an account')),

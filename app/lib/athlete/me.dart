@@ -32,6 +32,7 @@ class Me extends StatelessWidget {
       Row1('Feed limit', line: j.feedLimit == 0 ? 'No limit' : '${j.feedLimit} minutes a day', lead: const Icon(Icons.timer_outlined), onTap: () => limitSheet(context)),
       Row1('Community rules', lead: const Icon(Icons.shield_outlined), onTap: () => context.push('/rules')),
       Row1('Privacy policy', line: 'What we save and who sees it', lead: const Icon(Icons.lock_outline_rounded), onTap: () => openPage(context, '/privacy')),
+      Row1('Terms of use', line: 'The rules for using Deltoid', lead: const Icon(Icons.description_outlined), onTap: () => openPage(context, '/terms')),
       if (j.saved.isNotEmpty) ...[const H('Saved'), for (final k in j.saved) Row1(lookUp(k).title, line: lookUp(k).line, onTap: () => context.push(lookUp(k).path))],
       const SizedBox(height: 22),
       Wrap(spacing: 8, children: [

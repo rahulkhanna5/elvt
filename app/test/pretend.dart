@@ -23,6 +23,14 @@ class Pretend implements Server {
   Future<void> logIn(String email, String password) async => throw const Refused('Email or password is wrong.');
   @override
   Future<void> logOut() async => user = null;
+  @override
+  Future<void> forgot(String email) async => saved.add('forgot $email');
+  @override
+  Future<void> openLink(Uri link) async => throw const Refused('That link has run out.');
+  @override
+  Future<void> newPassword(String password) async {}
+  @override
+  String? get email => null;
 
   @override
   Future<Row> load(List<String> parts) async => {

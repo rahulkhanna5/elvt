@@ -7,6 +7,7 @@ import 'package:deltoid/store/store.dart';
 import 'package:deltoid/ui/kit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'helpers.dart';
 import 'pretend.dart';
 
@@ -74,18 +75,44 @@ void main() {
     expect(s.real, false);
   });
 
-  testWidgets('the privacy policy is one tap from sign-up and from every profile', (t) async {
+  testWidgets('login offers a new password and two samples, but no sample admin', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    final cloud = Pretend(), s = Store(cloud);
+    await s.open();
+    s.note = 'Your email is confirmed.';
+    await show(t, s, '/login');
+    expect(find.text(s.note), findsOneWidget);
+    expect(find.text('Admin'), findsNothing);
+    expect(find.textContaining('Aarav'), findsOneWidget);
+    await press(t, find.text('Forgot password?'));
+    await t.enterText(find.byType(TextField), 'Me@example.test');
+    await press(t, find.text('Email me a link'));
+    expect(cloud.saved, ['forgot me@example.test']);
+    expect(find.text('Check your email'), findsOneWidget);
+    expect(guard(s, '/new-password'), '/login');
+    s.resetting = true;
+    for (final path in ['/', '/learn', '/login', '/today']) {
+      expect(guard(s, path), '/new-password', reason: path);
+    }
+    await show(t, s, '/new-password');
+    expect(find.text('Save password'), findsOneWidget);
+  });
+
+  testWidgets('the privacy policy and the terms are one tap from sign-up and from every profile', (t) async {
     final s = await fresh();
     await show(t, s, '/join');
     await t.scrollUntilVisible(find.text('Privacy policy'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Terms of use'), findsOneWidget);
     for (final id in ['aarav', 'meera', 'admin']) {
       s.enterSample(id);
       await show(t, s, '/me');
       await t.scrollUntilVisible(find.text('Privacy policy'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('Privacy policy'), findsOneWidget, reason: id);
+      expect(find.text('Terms of use'), findsOneWidget, reason: id);
     }
     final policy = File('web/privacy.html').readAsStringSync(), leaving = File('web/delete-account.html').readAsStringSync();
     expect(policy, allOf(contains('Privacy policy</h1>'), contains('href="/delete-account"')));
+    expect(File('web/terms.html').readAsStringSync(), allOf(contains('Terms of use</h1>'), contains('not a medical device'), contains('href="/privacy"')));
     expect(leaving, allOf(contains('Deltoid'), contains('mailto:'), contains('id="stays"')));
   });
 
