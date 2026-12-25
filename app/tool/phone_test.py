@@ -128,15 +128,17 @@ def ringing():
 
 
 def sounding(secs=0):
-    """Who is sending sound to the speaker on the alarm volume, or nothing. Android's own list of players says "idle" for an app that
-    starts by setting the speed, as ours does, so this asks the mixer. Every line is kept, to see why when it is silent."""
+    """Who is making sound on the alarm volume, or nothing. A notification's sound is listed as started. Our own player starts by setting
+    the speed, which Android lists as idle, so for that one this asks which app keeps the speaker awake."""
     def now():
-        lines = [l.strip() for l in sh('dumpsys media.audio_flinger').splitlines() if re.search(r'\b(yes|no)\s+\d+/\s*\d+\s', l)]
+        players = [l.strip() for l in sh('dumpsys audio').splitlines() if 'USAGE_ALARM' in l and 'AudioPlaybackConfiguration' in l]
+        speaker = [l.strip() for l in sh('dumpsys power').splitlines() if 'AudioMix' in l]
         with open(OUT / 'sound.txt', 'a') as f:
-            f.write(sh('date') + '\n'.join(lines) + '\n\n')
-        for l in lines:  # yes, process/user, session, port, state, flags, format, channels, rate, then the volume it uses. 4 is the alarm.
-            if (m := re.search(r'\byes\s+\d+/\s*(\d+)\s+(.*)', l)) and m[2].split()[7] == '4':
-                return 'Deltoid' if m[1] == uid else f'Android for Deltoid, user {m[1]}'
+            f.write(sh('date') + '\n'.join(l[:240] for l in players + speaker) + '\n\n')
+        if any('state:started' in l for l in players):
+            return 'the notification'
+        if any(f'u/pid:{uid}/' in l for l in players) and any(re.search(rf'\b{uid}\b', l) for l in speaker):
+            return 'the app itself'
         return None
     return until(now, secs, .3)
 
@@ -187,13 +189,18 @@ def camera():
     start('^Train$', '^Count reps', '^Squats$')
     note(phone.tap('Start the camera', 20), 'the counter page opens')
     note(phone.find('(?i)while using the app', 15) and allow('(?i)while using the app'), 'Android asks before the camera is used')
-    note(phone.find('Looking for you', 40) and not phone.find('cannot run|busy|No camera', 1), 'it is watching for a person')
-    time.sleep(6)
+    note(until(lambda: not phone.find('Starting the camera', 1), 40) and not phone.find('cannot run|busy in another|No camera was', 1), 'the camera starts')
+    # The camera of this phone plays a film of three drawings: a person who stands, squats, squats low and stands again.
+    note(n := phone.find(r'^\d+° at the knee', 30), 'it follows the person', n and n[0])
     snap('camera')
     panel = Image.open(max(OUT.glob('*-camera.png'))).convert('RGB').crop((width // 5, height * 35 // 100, width * 4 // 5, height * 60 // 100))
     colours = len(panel.getcolors(1 << 24))
     note(colours > 100, 'the camera picture is on the screen', f'{colours} colours')
+    time.sleep(12)
+    snap('camera-later')
     note(running() and front(), 'it is still running')
+    note(phone.tap('^Finish$', 5) and (n := phone.find(r'\d+ of \d+ with clean form', 10)), 'it counted the squats', n and n[0])
+    snap('counted')
     log = adb('logcat', '-d')
     (OUT / 'log-camera.txt').write_text(log)
     note(m := re.search('Camera pictures arrive.*', log), 'its pictures reach the counter', m and m[0])

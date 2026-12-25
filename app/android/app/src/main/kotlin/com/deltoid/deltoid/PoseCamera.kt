@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -114,8 +116,14 @@ class PoseCamera(private val activity: MainActivity) : PlatformViewFactory(Stand
     override fun onListen(arguments: Any?, events: EventChannel.EventSink) { sink = events }
     override fun onCancel(arguments: Any?) { sink = null }
 
-    override fun create(context: Context, viewId: Int, args: Any?) = object : PlatformView {
-        override fun getView(): View = screen.also { (it.parent as? android.view.ViewGroup)?.removeView(it) }
-        override fun dispose() {}
+    /** A frame of its own for each page, because Flutter asks for the view again and again and drops old pages late. The one camera picture moves in. */
+    override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
+        val place = FrameLayout(context)
+        (screen.parent as? ViewGroup)?.removeView(screen)
+        place.addView(screen)
+        return object : PlatformView {
+            override fun getView(): View = place
+            override fun dispose() = place.removeAllViews()
+        }
     }
 }

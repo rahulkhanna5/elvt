@@ -53,8 +53,14 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"; exec > >(tee -a "$RUNNER_TEMP/out/steps.txt") 2>&1
           "$ANDROID_HOME/emulator/emulator" -accel-check
-          "$ANDROID_HOME/emulator/emulator" -help-camera-front || true
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          if [ ${{ matrix.part }} = person ]; then # its front camera plays a film of our three drawings
+            sudo apt-get install -yq ffmpeg > /dev/null 2>&1
+            P=app/android/app/src/androidTest/assets; for x in "standing 1.5" "squatting 0.3" "low 1.2" "squatting 0.3"; do set -- $x; echo "file '$PWD/$P/$1.jpg'"; echo "duration $2"; done > "$RUNNER_TEMP/film.txt"
+            ffmpeg -v error -f concat -safe 0 -i "$RUNNER_TEMP/film.txt" -vf "fps=15,scale=720:960,pad=960:960:120:0:color=0xC8D0D4,format=yuv420p" "$RUNNER_TEMP/once.mp4"
+            ffmpeg -v error -stream_loop 200 -i "$RUNNER_TEMP/once.mp4" -c copy "$RUNNER_TEMP/film.mp4"; ls -la "$RUNNER_TEMP/film.mp4"
+            FILM="-camera-front videofile:$RUNNER_TEMP/film.mp4"
+          fi
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone $FILM -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null)" = 1 ] && break; sleep 3; done
           [ "$(adb shell getprop sys.boot_completed)" = 1 ]
           adb shell settings put system screen_off_timeout 1800000

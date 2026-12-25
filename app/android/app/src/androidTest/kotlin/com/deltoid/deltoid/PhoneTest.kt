@@ -49,6 +49,7 @@ class PhoneTest {
             }
             val down = it.look("squatting")
             assertTrue("the hips drop in a squat", down.getValue("hipL")[1] - up.getValue("hipL")[1] > 60)
+            assertTrue("and further in a low one", it.look("low").getValue("hipL")[1] - down.getValue("hipL")[1] > 20)
         }
         PoseFinder(app).use { assertTrue("nobody in an empty room", it.find(Bitmap.createBitmap(480, 640, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFFC8D0D4.toInt()) }, 1).isEmpty()) }
     }
