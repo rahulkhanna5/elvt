@@ -1,7 +1,7 @@
 """Uses the real Android app on a phone or emulator, the way a person would, with the made-up sample account.
 
 Needs: pip install uiautomator2, and one phone or emulator that allows `adb root` (it changes the clock).
-Run:   python3 tool/phone_test.py path/to/app-release.apk results/
+Run:   python3 tool/phone_test.py path/to/app-release.apk results/ person   (or alarm)
 """
 import datetime as dt, pathlib, re, subprocess, sys, time
 
