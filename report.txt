@@ -1,0 +1,20 @@
+PASS  the login page opens
+PASS  the sample athlete gets in
+PASS  Premium is a free preview, with nothing to buy
+PASS  the counter page opens
+PASS  Android asks before the camera is used
+PASS  the camera starts
+PASS  it follows the person  100 percent, 1 103° at the knee Now push back up
+PASS  the camera picture is on the screen  17391 colours
+PASS  it is still running
+PASS  it counted the squats  6 of 6 with clean form
+PASS  its pictures reach the counter  Camera pictures arrive, 480 by 640
+PASS  nothing crashed
+PASS  no usage report is sent to Google  6 lines about it
+PASS  the check-in offers it
+PASS  Android shows what Deltoid wants to read, and no more  ['Distance', 'Exercise', 'Resting heart rate', 'Sleep', 'Steps']
+PASS  back in Deltoid, it looked
+PASS  the profile has a way back to these settings
+PASS  no crash at any time
+
+18 passed, 0 failed

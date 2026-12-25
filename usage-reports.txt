@@ -1,0 +1,6 @@
+12-25 13:36:31.167  1203  2825 W CCTFlatFileLogStore: Excessive logging: 64 events, 113704 bytes from log source PHENOTYPE last 0s
+12-25 13:36:32.327  1203  2117 W CCTFlatFileLogStore: Excessive logging: 128 events, 238791 bytes from log source PHENOTYPE last 2s
+12-25 13:36:32.976  1203  3910 W CCTFlatFileLogStore: Excessive logging: 256 events, 469310 bytes from log source PHENOTYPE last 2s
+12-25 13:36:43.639  4367  4529 W uf1     : Transport backend 'cct' is not registered
+12-25 13:37:13.799  4367  4529 W uf1     : Transport backend 'cct' is not registered
+12-25 13:37:14.385  4367  4529 W uf1     : Transport backend 'cct' is not registered

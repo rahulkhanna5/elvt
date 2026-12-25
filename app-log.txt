@@ -1,0 +1,6 @@
+--------- beginning of main
+12-25 13:36:26.081  4367  4393 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-25 13:36:43.749  4367  4367 I Deltoid : Camera on screen: IDLE
+12-25 13:36:44.249  4367  4367 I Deltoid : Camera on screen: STREAMING
+12-25 13:36:44.688  4367  4526 I Deltoid : Camera pictures arrive, 480 by 640
+12-25 13:37:14.096  4367  4367 I Deltoid : Camera on screen: IDLE

@@ -1,0 +1,38 @@
+KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+yes: standard output: Broken pipe
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       Auto-selecting single ABI x86_64
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+-rw-r--r-- 1 runner runner 8750799 Dec 25 13:34 /home/runner/work/_temp/film.mp4
+google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+Performing Streamed Install
+Success
+
+
+== Opens, and a sample person can look around
+PASS  the login page opens
+PASS  the sample athlete gets in
+PASS  Premium is a free preview, with nothing to buy
+
+== The camera counter runs in the finished app
+PASS  the counter page opens
+PASS  Android asks before the camera is used
+PASS  the camera starts
+PASS  it follows the person  100 percent, 1 103° at the knee Now push back up
+PASS  the camera picture is on the screen  17391 colours
+PASS  it is still running
+PASS  it counted the squats  6 of 6 with clean form
+PASS  its pictures reach the counter  Camera pictures arrive, 480 by 640
+PASS  nothing crashed
+PASS  no usage report is sent to Google  6 lines about it
+
+== Health Connect asks, and gives what was allowed
+PASS  the check-in offers it
+PASS  Android shows what Deltoid wants to read, and no more  ['Distance', 'Exercise', 'Resting heart rate', 'Sleep', 'Steps']
+PASS  back in Deltoid, it looked
+PASS  the profile has a way back to these settings
+PASS  no crash at any time
+
+18 passed, 0 failed
